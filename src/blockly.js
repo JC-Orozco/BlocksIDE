@@ -17,6 +17,22 @@ blocklyJS(Blockly);
 const biBlocksJS = require('./lib/bi_blockly/generators/javascript/bi_blockly.js')
 biBlocksJS(Blockly);
 
+// Blocks in the toolbox flyout call addSelect on mouseover, and addSelect
+// re-appends the block's SVG group to move it to the front. Current Chrome
+// versions then send the following mousedown to the parent group instead of
+// the block, so no block could be dragged out of the toolbox (issue #24).
+// Flyout blocks never overlap, so there only the highlight class is needed.
+if (Blockly.BlockSvg) {
+  const addSelect = Blockly.BlockSvg.prototype.addSelect;
+  Blockly.BlockSvg.prototype.addSelect = function() {
+    if (this.isInFlyout) {
+      Blockly.addClass_(this.svgGroup_, 'blocklySelected');
+      return;
+    }
+    addSelect.call(this);
+  };
+}
+
 console.log("Blockly")
 
 module.exports = Blockly;

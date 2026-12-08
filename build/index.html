@@ -1,3 +1,17 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,shrink-to-fit=no"><meta name="theme-color" content="#000000"><link rel="manifest" href="/BlocksIDE/build/manifest.json"><link rel="shortcut icon" href="/BlocksIDE/build/favicon.ico"><title>React App</title><link href="/BlocksIDE/build/static/css/main.36ae78d3.css" rel="stylesheet">
 
-</head><body><noscript>You need to enable JavaScript to run this app.</noscript><div id="root"></div><script type="text/javascript" src="/BlocksIDE/build/static/js/main.9589fc27.js"></script></body></html>
+</head><body><noscript>You need to enable JavaScript to run this app.</noscript><div id="root"></div><script type="text/javascript" src="/BlocksIDE/build/static/js/main.9589fc27.js"></script><script>
+// Same fix as in src/blockly.js (issue #24): don't re-append flyout blocks on
+// mouseover, otherwise Chrome sends the mousedown to the parent group and the
+// block can't be dragged out of the toolbox.
+(function() {
+  var addSelect = Blockly.BlockSvg.prototype.addSelect;
+  Blockly.BlockSvg.prototype.addSelect = function() {
+    if (this.isInFlyout) {
+      Blockly.addClass_(this.svgGroup_, 'blocklySelected');
+      return;
+    }
+    addSelect.call(this);
+  };
+})();
+</script></body></html>
