@@ -130,11 +130,11 @@ The README's *"only works for now on Firefox and Safari"* is **drag-out-of-toolb
 Root-caused via community **PR #25 by Han Ming (@hanming5)** — whose change, however, hand-edited
 the *compiled* `build/index.html` (inline `<script>` patch) and `build/service-worker.js`.
 **That approach was not accepted**; instead the PR's **source fix was adopted and the bundle was
-recompiled from `src/`** on branch **`fix_chrome_flyout_drag`**:
+recompiled from `src/`** (branch `fix_chrome_flyout_drag`, fast-forwarded into `master`):
 
-- `d408af6` — `src/blockly.js` fix, adopted verbatim from PR #25 (blob `88cc48a`), **authored by
-  Han Ming** (`git log` shows him as author; contribution counters credit him when merged).
-- `d1f55f5` — `build/` regenerated from source (`npm run build`), superseding PR #25's inline
+- `1b368a0` — `src/blockly.js` fix, adopted verbatim from PR #25 (blob `88cc48a`), **authored by
+  Han Ming** — the author field is the whole attribution (deliberately minimal: no extra prose).
+- `3abd33e` — `build/` regenerated from source (`npm run build`), superseding PR #25's inline
   hot-patch of `build/index.html`.
 
 
@@ -159,19 +159,18 @@ recompiled from `src/`** on branch **`fix_chrome_flyout_drag`**:
 
 **Consequences for this migration plan:**
 
-1. **Branch ordering:** RESOLVED — `fix_chrome_flyout_drag` was fast-forward-merged into
-   `master` (tip now `dc7392c`). Phase 1 (Vite/React 18) must therefore be based on
-   **post-merge `master`** (or rebase `modernization_2026` onto it) so the `src/blockly.js`
-   fix is in the toolchain baseline.
+1. **Branch ordering:** RESOLVED — the fix is on `master` (tip `2b2f0b8`); `modernization_2026`
+   is rebased onto it. Phase 1 (Vite/React 18) must be based on this **post-merge `master`** so
+   the `src/blockly.js` fix is in the toolchain baseline.
 2. **Phase 2 (Blockly v13 port):** the monkey-patch targets **internal, minified names that
    do not exist in modern Blockly** — it *must not* be carried over blindly. Add an explicit
    acceptance test to Phase 2's checklist: *"drag blocks out of the toolbox in Chrome on v13"*;
    if it passes unpatched, delete the workaround (modern renderer no longer re-appends on hover);
    if it fails, reimplement against the v13 selection API.
-3. **Phase 4:** DONE LOCALLY (2026-12-16): merged to `master`, README Firefox-only warning
-   retired in `dc7392c` with thanks. REMAINING: push `master` to origin (deploys GitHub Pages),
-   close issue #24 via the push/PR, and **close PR #25 with an explanatory thank-you comment**
-   (code adopted, PR itself declined for its compiled-file edits — never "merged" silently).
+3. **Phase 4:** DONE LOCALLY (2026-12-16): merged to `master`; Firefox-only warning deleted in
+   `2b2f0b8` (attribution lives solely in the author field — kept minimal by maintainer choice).
+   REMAINING (manual, by maintainer): `git push origin master` (deploys GitHub Pages), close
+   issue #24, and close PR #25 with the one-line thank-you (see §10).
    If `pr-25` is ever merged afterwards anyway, keep the compiled-bundle version of `build/`,
    not the hand-patched one.
 4. **Contributor-credit pattern (reuse for future external fixes):** identical code → commit it
@@ -375,3 +374,10 @@ the old stack remains fully tagged; Phase 2 touches only `src/blockly.js`,
 | `src/components/Editor1/2.jsx` | 66/55 | CM wrapper (P1: react-codemirror2 → P3: CM6) |
 | `src/setupTests.js` | 121 | jsdom mocks/polyfills (P1 port to Vitest) |
 | `test/*.js` | 17+2 | golden fixtures (P2 prerequisite) |
+
+## 10. GitHub actions after push (final minimal wording)
+
+- Close **PR #25** with: *Landed as `1b368a0` (authored by you) after rebuilding the bundle from
+  source — thanks!*
+- **Issue #24**: the push shows the `1b368a0` reference on it; close with a one-line note that
+  the fix is deployed (Chrome + Firefox QA passed 2026-12-16).
