@@ -147,9 +147,9 @@ recompiled from `src/`** on branch **`fix_chrome_flyout_drag`**:
   (flyout blocks never overlap, so z-order is irrelevant). Guarded by `if (Blockly.BlockSvg)`.
 - **Verified:** the patch compiles into the bundle (pattern `BlockSvg.prototype.addSelect=
   function(){if(this.isInFlyout)return void n.addClass_(this.svgGroup_,"blocklySelected");…}`
-  found in `main.1ccb1230.js`). **Still pending: human drag-test in Chrome/Firefox**
-  (jsdom cannot exercise drag/hit-testing; `npm test` mocks `./blockly`, so this patch is
-  invisible to the suite by design).
+  found in `main.1ccb1230.js`). **QA PASSED 2026-12-16: manual drag test in real Chrome and
+  Firefox ✅** (jsdom cannot exercise drag/hit-testing; `npm test` mocks `./blockly`, so this
+  patch is invisible to the suite by design).
 - **Reusable QA from @hanming5:** his PR ships a headless-Chrome (puppeteer-core) drag test —
   drags the first block of six toolbox categories and counts created blocks, before vs. after.
   Adopt this exact script as the acceptance test for §3.2 checks (see Phase-2 item 2 below).
@@ -159,19 +159,21 @@ recompiled from `src/`** on branch **`fix_chrome_flyout_drag`**:
 
 **Consequences for this migration plan:**
 
-1. **Branch ordering:** Phase 1 (Vite/React 18) should start from, or merge/rebase onto,
-   `fix_chrome_flyout_drag` (tip `d1f55f5`) once its Chrome QA passes — not from raw `master` —
-   or accept a trivial conflict in `src/blockly.js` when the two lines of history meet.
+1. **Branch ordering:** RESOLVED — `fix_chrome_flyout_drag` was fast-forward-merged into
+   `master` (tip now `dc7392c`). Phase 1 (Vite/React 18) must therefore be based on
+   **post-merge `master`** (or rebase `modernization_2026` onto it) so the `src/blockly.js`
+   fix is in the toolchain baseline.
 2. **Phase 2 (Blockly v13 port):** the monkey-patch targets **internal, minified names that
    do not exist in modern Blockly** — it *must not* be carried over blindly. Add an explicit
    acceptance test to Phase 2's checklist: *"drag blocks out of the toolbox in Chrome on v13"*;
    if it passes unpatched, delete the workaround (modern renderer no longer re-appends on hover);
    if it fails, reimplement against the v13 selection API.
-3. **Phase 4:** after the fix ships to GitHub Pages (rebuilt `build/` is in `d1f55f5`) and
-   Chrome QA passes, **retire the README's Firefox-only warning**, close issue #24, and **close
-   PR #25 with an explanatory thank-you comment** (code adopted, PR itself declined for its
-   compiled-file edits — never "merged" silently). If `pr-25` is ever merged afterwards anyway,
-   keep our compiled-bundle version of `build/`, not the hand-patched one.
+3. **Phase 4:** DONE LOCALLY (2026-12-16): merged to `master`, README Firefox-only warning
+   retired in `dc7392c` with thanks. REMAINING: push `master` to origin (deploys GitHub Pages),
+   close issue #24 via the push/PR, and **close PR #25 with an explanatory thank-you comment**
+   (code adopted, PR itself declined for its compiled-file edits — never "merged" silently).
+   If `pr-25` is ever merged afterwards anyway, keep the compiled-bundle version of `build/`,
+   not the hand-patched one.
 4. **Contributor-credit pattern (reuse for future external fixes):** identical code → commit it
    with `--author="<contributor name <email>>"` + a message stating adoption and divergence;
    put the maintainer's own changes (here: the rebuild) in separate commits; reference their
@@ -357,8 +359,8 @@ the old stack remains fully tagged; Phase 2 touches only `src/blockly.js`,
 4. TypeScript: interested post-Phase-4? (Blockly v13 ships its own types; the `lib/` code
    would benefit most from typing *after* the port settles.)
 5. Keep repo URL layout (`/BlocksIDE/build/`) for the GitHub Pages site, or clean it up in Phase 4?
-6. Has the `fix_chrome_flyout_drag` bundle been drag-tested in real Chrome and Firefox (§3.2)?
-   Until yes, treat Phase 1's base branch choice as pending and keep the README warning.
+6. ~~Has the `fix_chrome_flyout_drag` bundle been drag-tested in real Chrome and Firefox?~~
+   **RESOLVED 2026-12-16:** passed both browsers; merged to master, README updated (§3.2).
 
 ## 9. Key files reference
 
