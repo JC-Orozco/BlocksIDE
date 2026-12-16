@@ -127,9 +127,16 @@ or add a one-time normalizer. (The JS-editor→blocks path is unaffected; JS→A
 ### 3.2 Finding: root cause of the "Chrome is broken" note (issue #24, Dec 2026)
 
 The README's *"only works for now on Firefox and Safari"* is **drag-out-of-toolbox in Chrome**.
-Diagnosed while fixing it on branch **`fix_chrome_flyout_drag`** (commits `56eb8f2` src fix,
-`8b02b5a` rebuilt bundle; reference: branch `pr-25` / `flyout-drag-chrome.diff`, which hot-patched
-the *compiled* `build/index.html` with an inline `<script>` instead of fixing the source):
+Root-caused via community **PR #25 by Han Ming (@hanming5)** — whose change, however, hand-edited
+the *compiled* `build/index.html` (inline `<script>` patch) and `build/service-worker.js`.
+**That approach was not accepted**; instead the PR's **source fix was adopted and the bundle was
+recompiled from `src/`** on branch **`fix_chrome_flyout_drag`**:
+
+- `d408af6` — `src/blockly.js` fix, adopted verbatim from PR #25 (blob `88cc48a`), **authored by
+  Han Ming** (`git log` shows him as author; contribution counters credit him when merged).
+- `d1f55f5` — `build/` regenerated from source (`npm run build`), superseding PR #25's inline
+  hot-patch of `build/index.html`.
+
 
 - **Mechanism (old Blockly):** flyout blocks call `Blockly.BlockSvg.prototype.addSelect` on
   `mouseover`, which **re-appends the block's `<g>` SVG group** to the canvas root to move it to
@@ -143,21 +150,33 @@ the *compiled* `build/index.html` with an inline `<script>` instead of fixing th
   found in `main.1ccb1230.js`). **Still pending: human drag-test in Chrome/Firefox**
   (jsdom cannot exercise drag/hit-testing; `npm test` mocks `./blockly`, so this patch is
   invisible to the suite by design).
+- **Reusable QA from @hanming5:** his PR ships a headless-Chrome (puppeteer-core) drag test —
+  drags the first block of six toolbox categories and counts created blocks, before vs. after.
+  Adopt this exact script as the acceptance test for §3.2 checks (see Phase-2 item 2 below).
+  He also confirmed `react-scripts build` works on Node 24 with
+  `NODE_OPTIONS=--openssl-legacy-provider` (a useful fallback if the old toolchain ever needs
+  a forced rebuild on newer Node; on this machine Node 26 built *without* the flag).
 
 **Consequences for this migration plan:**
 
 1. **Branch ordering:** Phase 1 (Vite/React 18) should start from, or merge/rebase onto,
-   `fix_chrome_flyout_drag` once its Chrome QA passes — not from raw `master` — or accept a
-   trivial conflict in `src/blockly.js` when the two lines of history meet.
+   `fix_chrome_flyout_drag` (tip `d1f55f5`) once its Chrome QA passes — not from raw `master` —
+   or accept a trivial conflict in `src/blockly.js` when the two lines of history meet.
 2. **Phase 2 (Blockly v13 port):** the monkey-patch targets **internal, minified names that
    do not exist in modern Blockly** — it *must not* be carried over blindly. Add an explicit
    acceptance test to Phase 2's checklist: *"drag blocks out of the toolbox in Chrome on v13"*;
    if it passes unpatched, delete the workaround (modern renderer no longer re-appends on hover);
    if it fails, reimplement against the v13 selection API.
-3. **Phase 4:** after the fix ships to GitHub Pages (rebuilt `build/` is in `8b02b5a`) and
-   Chrome QA passes, **retire the README's Firefox-only warning** and close issue #24.
-   `pr-25`'s inline `build/index.html` hack becomes obsolete — if `pr-25` is ever merged
-   afterwards, keep our compiled-bundle version of `build/`, not the hand-patched one.
+3. **Phase 4:** after the fix ships to GitHub Pages (rebuilt `build/` is in `d1f55f5`) and
+   Chrome QA passes, **retire the README's Firefox-only warning**, close issue #24, and **close
+   PR #25 with an explanatory thank-you comment** (code adopted, PR itself declined for its
+   compiled-file edits — never "merged" silently). If `pr-25` is ever merged afterwards anyway,
+   keep our compiled-bundle version of `build/`, not the hand-patched one.
+4. **Contributor-credit pattern (reuse for future external fixes):** identical code → commit it
+   with `--author="<contributor name <email>>"` + a message stating adoption and divergence;
+   put the maintainer's own changes (here: the rebuild) in separate commits; reference their
+   PR/issue in both commit bodies and the new PR body; GitHub *mentions* belong in PR
+   conversations, not commit messages (they don't notify there).
 
 ---
 
