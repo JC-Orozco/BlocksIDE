@@ -29,8 +29,8 @@ splits it into four phases, each independently shippable, each ending green.
 | 4 | Hygiene: CI, GH-Pages deploy action, untrack `build/`, `npm audit` | 0.5–1 day | 🟢 Low |
 
 Nice side effect: the `snapsvg` + webpack `imports-loader` hack disappears in Phase 2
-(modern Blockly no longer uses Snap.svg), and the README's *"only works on Firefox/Safari"*
-Chromium note is very likely an old-Blockly drag-code issue that the port resolves.
+(modern Blockly no longer uses Snap.svg). And the README's *"only works on Firefox/Safari"*
+note has already been root-caused and source-fixed on `fix_chrome_flyout_drag` — see §3.2.
 
 ---
 
@@ -107,6 +107,7 @@ renaming is cleaner).
 | `Blockly.Blocks.math.HUE` / `.logic.HUE` — `bi_blockly_overload.js:40`, `bi_blockly.js` | **Removed in v10** (colours moved to `Blockly.Themes`) | Keep local hue constants (the toolbox XML already hardcodes matching `colour="…"` values) or define a `Blockly.Themes.Classic` clone with `blockStyles` |
 | `Blockly.Msg.*` (~30 keys: `MATH_ADDITION_SYMBOL`, `LOGIC_COMPARE_TOOLTIP_EQ`, …) | Reorganized in **v10+**: messages live in `blockly/msg/*` category modules with renamed/camelCase keys; some old keys removed | Re-map each key against current docs; for removed tooltip/symbol strings, inline literals (they're UI text, not logic) |
 | `Blockly.svgResize(workspace)` — `Blockly1.jsx:452,457` | **Removed in v10** (workspaces resize via built-in observers) | Delete the calls and the manual resize plumbing they exist to serve |
+| `Blockly.BlockSvg.prototype.addSelect` + `Blockly.addClass_` monkey-patch in `src/blockly.js` — the **issue #24 Chrome fix** (see §3.2) | Closure-mangled internal names; selection/rendering was reworked in v10–v13 and `addClass_` is no longer public | **Delete or rework**: re-run the Chrome flyout-drag test on v13 first — the re-append-on-hover root cause was old-renderer behavior and may not exist there |
 | `Blockly.inject(div, opts)` — `Blockly1.jsx:421` | Exists; `opts.renderer` now matters (`'gerber'`/`'zen'`; the old default *classic* renderer was removed in v11+) | Pick a renderer, expect **visual diffs** (shape, bump style), retest `App.css` Blockly overrides |
 | Toolbox as XML string — `Blockly1.jsx:35-417` | Still accepted; JSON toolbox is the modern path | Optional: convert to JSON; validate every `type` still exists in `blockly/blocks` (some std blocks were renamed/removed across v10–v13) |
 | `Blockly.mainWorkspace` — `App.js:55`, `js2blocks.js:1555` | Exists (set by `inject`) | Keep, or pass the workspace handle explicitly (preferred) |
@@ -122,6 +123,41 @@ Old Blockly workspace XML vs modern XML (`blocks`/`shadow` containers, `x`/`y` o
 js2blocks generates XML at runtime (fine after the port), but **any user-saved XML exports from
 the old app may not load** on v13 without migration. Decide: accept breakage for saved XML,
 or add a one-time normalizer. (The JS-editor→blocks path is unaffected; JS→AST→XML is ours.)
+
+### 3.2 Finding: root cause of the "Chrome is broken" note (issue #24, Dec 2026)
+
+The README's *"only works for now on Firefox and Safari"* is **drag-out-of-toolbox in Chrome**.
+Diagnosed while fixing it on branch **`fix_chrome_flyout_drag`** (commits `56eb8f2` src fix,
+`8b02b5a` rebuilt bundle; reference: branch `pr-25` / `flyout-drag-chrome.diff`, which hot-patched
+the *compiled* `build/index.html` with an inline `<script>` instead of fixing the source):
+
+- **Mechanism (old Blockly):** flyout blocks call `Blockly.BlockSvg.prototype.addSelect` on
+  `mouseover`, which **re-appends the block's `<g>` SVG group** to the canvas root to move it to
+  the front. Current Chrome sends the following `mousedown` to the **parent group** instead of
+  the re-appended block, so no block could be dragged out of the toolbox.
+- **Workaround (pinned 2017 Blockly):** override `addSelect` — for `this.isInFlyout` blocks,
+  only apply the `blocklySelected` class via `Blockly.addClass_` and skip the DOM re-append
+  (flyout blocks never overlap, so z-order is irrelevant). Guarded by `if (Blockly.BlockSvg)`.
+- **Verified:** the patch compiles into the bundle (pattern `BlockSvg.prototype.addSelect=
+  function(){if(this.isInFlyout)return void n.addClass_(this.svgGroup_,"blocklySelected");…}`
+  found in `main.1ccb1230.js`). **Still pending: human drag-test in Chrome/Firefox**
+  (jsdom cannot exercise drag/hit-testing; `npm test` mocks `./blockly`, so this patch is
+  invisible to the suite by design).
+
+**Consequences for this migration plan:**
+
+1. **Branch ordering:** Phase 1 (Vite/React 18) should start from, or merge/rebase onto,
+   `fix_chrome_flyout_drag` once its Chrome QA passes — not from raw `master` — or accept a
+   trivial conflict in `src/blockly.js` when the two lines of history meet.
+2. **Phase 2 (Blockly v13 port):** the monkey-patch targets **internal, minified names that
+   do not exist in modern Blockly** — it *must not* be carried over blindly. Add an explicit
+   acceptance test to Phase 2's checklist: *"drag blocks out of the toolbox in Chrome on v13"*;
+   if it passes unpatched, delete the workaround (modern renderer no longer re-appends on hover);
+   if it fails, reimplement against the v13 selection API.
+3. **Phase 4:** after the fix ships to GitHub Pages (rebuilt `build/` is in `8b02b5a`) and
+   Chrome QA passes, **retire the README's Firefox-only warning** and close issue #24.
+   `pr-25`'s inline `build/index.html` hack becomes obsolete — if `pr-25` is ever merged
+   afterwards, keep our compiled-bundle version of `build/`, not the hand-patched one.
 
 ---
 
@@ -302,6 +338,8 @@ the old stack remains fully tagged; Phase 2 touches only `src/blockly.js`,
 4. TypeScript: interested post-Phase-4? (Blockly v13 ships its own types; the `lib/` code
    would benefit most from typing *after* the port settles.)
 5. Keep repo URL layout (`/BlocksIDE/build/`) for the GitHub Pages site, or clean it up in Phase 4?
+6. Has the `fix_chrome_flyout_drag` bundle been drag-tested in real Chrome and Firefox (§3.2)?
+   Until yes, treat Phase 1's base branch choice as pending and keep the README warning.
 
 ## 9. Key files reference
 
