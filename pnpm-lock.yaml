@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  webpack-dev-server@2.4.5: 3bb8f862072cae79b00b10dc4678d73e87e225b13ca5b8b7abc0859807120b9d
+
 importers:
 
   .:
@@ -8921,7 +8924,7 @@ snapshots:
       sw-precache-webpack-plugin: 0.9.1(webpack@2.5.1)
       url-loader: 0.5.8(file-loader@0.11.1)
       webpack: 2.5.1
-      webpack-dev-server: 2.4.5(debug@4.4.3(supports-color@3.2.3))(webpack@2.5.1)
+      webpack-dev-server: 2.4.5(patch_hash=3bb8f862072cae79b00b10dc4678d73e87e225b13ca5b8b7abc0859807120b9d)(debug@4.4.3(supports-color@3.2.3))(webpack@2.5.1)
       webpack-manifest-plugin: 1.1.0
       whatwg-fetch: 2.0.3
     optionalDependencies:
@@ -10013,7 +10016,7 @@ snapshots:
       time-stamp: 2.2.0
       webpack: 2.5.1
 
-  webpack-dev-server@2.4.5(debug@4.4.3(supports-color@3.2.3))(webpack@2.5.1):
+  webpack-dev-server@2.4.5(patch_hash=3bb8f862072cae79b00b10dc4678d73e87e225b13ca5b8b7abc0859807120b9d)(debug@4.4.3(supports-color@3.2.3))(webpack@2.5.1):
     dependencies:
       ansi-html: 0.0.7
       chokidar: 1.7.0(supports-color@3.2.3)

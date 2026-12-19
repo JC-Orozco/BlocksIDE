@@ -1,7 +1,9 @@
 # BlocksIDE Modernization — Migration Assessment
 
 > Assessment doc, 2026-12-16. Current stack verified healthy on Node v26.2.0:
-> `npm run build` ✅ compiles · `npm test` ✅ green (1/1) · `npm start` ✅ serves at :3000.
+> `npm run build` ✅ compiles · `npm test` ✅ green (1/1) · `pnpm start` ✅ serves at :3000
+> *(only after the 2026-12-19 dev-server patch — Phase 0 item 4; unpatched it crashes on
+> Node ≥ 12)*.
 > This document describes *how* to modernize; it does not change runtime code.
 >
 > **Decisions already made:** Phase-1 target is **React 18**; the editor goes to
@@ -202,6 +204,15 @@ recompiled from `src/`** (branch `fix_chrome_flyout_drag`, fast-forwarded into `
    bundle hashes differ; the committed `build/` stays the QA-passed bundle.
 3. ✅ `test/README.md` added: fixtures are the Phase-2 golden corpus; don't edit them to
    match new generator output.
+4. ✅ **Dev-server patch (2026-12-19):** `pnpm start` crashed on Node 26 with
+   `Error: No such module: http_parser` — webpack-dev-server 2.4.5 eagerly requires
+   `spdy` → `http-deceiver` → `process.binding('http_parser')`, an internal removed in
+   Node 12, although spdy is only used for the HTTPS branch. Fixed with a committed pnpm
+   patch making the require lazy: `patches/webpack-dev-server@2.4.5.patch` +
+   `patchedDependencies` in `pnpm-workspace.yaml` (shipped by
+   `pnpm install --frozen-lockfile`). `pnpm start` ✅ serves at :3000 on Node 26.2.0.
+   This invalidates the header's original "npm start ✅" claim for the pnpm tree.
+   Setup/testing guide: `RUN_LOCALLY.md`.
 
 ### Phase 1 — Toolchain + React 18 (no behavior change)
 

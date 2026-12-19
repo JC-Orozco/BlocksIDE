@@ -1,0 +1,25 @@
+diff --git a/lib/Server.js b/lib/Server.js
+index b8a28b6481fe73354b0c0ee3d0052902d505701e..4e6bbee143b73d9867097197931ea26e69b1722f 100644
+--- a/lib/Server.js
++++ b/lib/Server.js
+@@ -8,7 +8,10 @@ const express = require("express");
+ const compress = require("compression");
+ const sockjs = require("sockjs");
+ const http = require("http");
+-const spdy = require("spdy");
++// NOTE (local patch): spdy is required lazily inside the https branch below.
++// Its dependency chain (http-deceiver) calls process.binding('http_parser'),
++// which was removed in Node 12+, so an eager require crashes on modern Node
++// even when serving plain HTTP.
+ const httpProxyMiddleware = require("http-proxy-middleware");
+ const serveIndex = require("serve-index");
+ const historyApiFallback = require("connect-history-api-fallback");
+@@ -371,7 +374,7 @@ function Server(compiler, options) {
+ 			};
+ 		}
+ 
+-		this.listeningApp = spdy.createServer(options.https, app);
++		this.listeningApp = require("spdy").createServer(options.https, app);
+ 	} else {
+ 		this.listeningApp = http.createServer(app);
+ 	}
