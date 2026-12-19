@@ -1,5 +1,6 @@
 allowBuilds:
   core-js: true
   es5-ext: true
-patchedDependencies:
-  webpack-dev-server@2.4.5: patches/webpack-dev-server@2.4.5.patch
+# The webpack-dev-server@2.4.5 patch (Phase 0) is removed with Phase 1: it only
+# existed for CRA's webpack-dev-server, which Vite replaces (native WebSocket
+# HMR, no sockjs/spdy). See MIGRATION.md §4.

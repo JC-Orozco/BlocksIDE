@@ -2,19 +2,23 @@
 // Licensed under the Apache License, Version 2.0 (the "License");
 // https://github.com/JC-Orozco/BlocksIDE
 
-let Blockly;
-if (typeof window !== 'undefined') {
-  Blockly = require('../node_modules/node-blockly/browser-raw.js');
-} else {
-  Blockly = require('../node_modules/node-blockly/_blockly.js');
-}
-const biBlocks = require('./lib/bi_blockly/blocks/bi_blockly.js')
+// Phase 1 (MIGRATION.md §4 step 7): src/ is native ESM under Vite, so the old
+// CommonJS require()/module.exports graph becomes static ESM imports.
+// `node-blockly` ships CJS; Vite's dep-optimizer pre-bundles it and exposes
+// module.exports as the default export.
+//
+// The old `typeof window !== 'undefined'` branch picked the Node-only build
+// (_blockly.js) when no DOM existed. Nothing in this repo loads blockly.js
+// outside a browser/jsdom (the Vitest suite mocks './blockly'), and Phase 2
+// replaces node-blockly with modern blockly (MIGRATION.md §5), so the browser
+// build is imported directly here.
+import Blockly from 'node-blockly/browser-raw.js';
+import biBlocks from './lib/bi_blockly/blocks/bi_blockly.js';
+import blocklyJS from 'node-blockly/lib/javascript_compressed';
+import biBlocksJS from './lib/bi_blockly/generators/javascript/bi_blockly.js';
+
 biBlocks(Blockly);
-
-const blocklyJS = require('node-blockly/lib/javascript_compressed');
 blocklyJS(Blockly);
-
-const biBlocksJS = require('./lib/bi_blockly/generators/javascript/bi_blockly.js')
 biBlocksJS(Blockly);
 
 // Blocks in the toolbox flyout call addSelect on mouseover, and addSelect
@@ -33,4 +37,4 @@ if (Blockly.BlockSvg) {
   };
 }
 
-module.exports = Blockly;
+export default Blockly;

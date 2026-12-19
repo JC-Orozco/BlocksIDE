@@ -4,7 +4,7 @@ How to install, run, and test the app on your machine.
 
 ## Prerequisites
 
-- **Node.js** — verified on **v26.2.0** (the 2017-era toolchain still works; see
+- **Node.js** — verified on **v26.2.0** (Vite 8 requires ≥20.19; see
   [MIGRATION.md](MIGRATION.md) for the modernization plan)
 - **pnpm 11** — the package manager of record (`pnpm-lock.yaml` is committed)
 
@@ -23,7 +23,9 @@ pnpm ≥ 10 blocks dependency postinstall scripts by default; `allowBuilds` in
 pnpm start
 ```
 
-Serves the IDE at **http://localhost:3000** with live reload.
+Serves the IDE at **http://localhost:3000/BlocksIDE/build/** with live reload (HMR).
+The `/BlocksIDE/build/` prefix is the production `base` (the GitHub-Pages folder),
+so dev and prod resolve assets identically.
 
 ### What to test manually
 
@@ -37,7 +39,7 @@ Serves the IDE at **http://localhost:3000** with live reload.
 
 ```powershell
 pnpm run build   # production bundle into build/ (committed; GitHub Pages serves it)
-pnpm test        # smoke test suite (runs in watch mode)
+pnpm test        # smoke test suite (Vitest, single run)
 ```
 
 To try the production bundle locally: `pnpm dlx serve build`.
@@ -48,20 +50,15 @@ To try the production bundle locally: `pnpm dlx serve build`.
 
 ## Expected warnings (all harmless)
 
-- `Accessing non-existent property 'cat'/'cd'/...` — newer Node flags circular `require`s
-  inside the old `shelljs`; cosmetic only.
-- `util._extend API is deprecated` — same story, from 2017-era dependencies.
-- `Skipping static resource ... max size is 2.1 MB` — **sw-precache** (the service-worker
-  generator) skips files >2 MB in the *precache manifest*. The bundle is still emitted by
-  webpack and the app is unaffected; the committed `service-worker.js` never precached the
-  main JS either.
+- `Some chunks are larger than 500 kB after minification` — the 2017 Blockly bundle
+  is ~1.4 MB; splitting it belongs to Phase 2 (modern Blockly). Cosmetic.
+- `Use of direct eval` — the app's own RUN button (`eval(blockly_code)` in
+  `Layout1b2.jsx`) and Blockly's Closure module loader; both pre-date the migration.
 
 ## Node compatibility note
 
-`pnpm start` originally crashed on Node ≥ 12 with `Error: No such module: http_parser`:
-webpack-dev-server 2.4.5 eagerly requires `spdy` (→ `http-deceiver` →
-`process.binding('http_parser')`, removed in Node 12), even though spdy is only used for
-HTTPS. This is fixed by a committed pnpm patch that makes the require lazy:
-`patches/webpack-dev-server@2.4.5.patch`, registered via `patchedDependencies` in
-`pnpm-workspace.yaml`. It ships with `pnpm install --frozen-lockfile` — don't delete the
-patch without re-running `pnpm start`.
+The old CRA toolchain (`webpack-dev-server` 2.4.5) crashed on Node ≥ 12 with
+`Error: No such module: http_parser` (via `spdy`) and needed a committed pnpm
+patch (`patches/webpack-dev-server@2.4.5.patch`). Phase 1 replaced CRA with Vite,
+so that patch and its `patchedDependencies` entry are gone — `pnpm start` runs on
+modern Node with no patches.

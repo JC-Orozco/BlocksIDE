@@ -7,11 +7,13 @@ import './App.css';
 import 'react-tabs/style/react-tabs.css';
 import Layout1 from './components/Layout1.jsx';
 import Blockly from './blockly';
-//import Snap from 'snapsvg';
-const Snap = require(`imports-loader?this=>window,fix=>module.exports=0!snapsvg/dist/snap.svg.js`);
+// Snap.svg for the 2017 Blockly bundle, via the Phase-1 global shim that
+// replaces the old webpack-only imports-loader request (MIGRATION.md §4 step 6).
+import Snap from './lib/snap-global';
 
 class App extends Component {
-  componentWillMount(){
+  // React 18: renamed from componentWillMount; identical timing (MIGRATION.md §2.3 item 2).
+  UNSAFE_componentWillMount(){
     // Global scope
     window.Blockly = Blockly
     window.Snap = Snap

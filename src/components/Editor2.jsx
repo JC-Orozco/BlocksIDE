@@ -6,7 +6,10 @@ import React, { Component } from 'react';
 import 'codemirror/lib/codemirror.css';
 import 'codemirror/mode/javascript/javascript';
 
-import CodeMirror from 'react-codemirror';
+// Phase 1: react-codemirror (JedWatson, React 15-only) -> react-codemirror2.
+// No default export and no getCodeMirror(); the CodeMirror instance is captured
+// through the editorDidMount callback (see render below).
+import { UnControlled as CodeMirror } from 'react-codemirror2';
 
 //var CodeMirror = require('react-codemirror');
 //require('codemirror/lib/codemirror.css');
@@ -26,7 +29,8 @@ class Editor2 extends Component {
   }
   componentDidMount() {
     //console.log("Editor2");
-    window._BIDE.editor2 = this.editor.codeMirror;
+    // window._BIDE.editor2 is captured through the editorDidMount callback in
+    // render(): react-codemirror2 exposes no getCodeMirror() (MIGRATION.md §4 step 8).
   }
   render() {
     var style1 = {
@@ -50,7 +54,7 @@ class Editor2 extends Component {
     };
     return (
       <div style={style1}>
-        <CodeMirror ref={ref => this.editor = ref} style={style2} value={this.state.code}
+        <CodeMirror editorDidMount={editor => { window._BIDE.editor2 = editor; }} style={style2} value={this.state.code}
         options={options} />
       </div>
     );
