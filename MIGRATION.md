@@ -7,7 +7,9 @@
 > **Decisions already made:** Phase-1 target is **React 18**; the editor goes to
 > **`react-codemirror2` (CodeMirror 5)** first, with a **CodeMirror 6** (`@uiw/react-codemirror`)
 > port deferred to Phase 3; the toolchain moves **CRA → Vite** (Create React App was
-> [officially deprecated by the React team on 2025-02-14](https://react.dev/blog/2025/02/14/sunsetting-create-react-app)).
+> [officially deprecated by the React team on 2025-02-14](https://react.dev/blog/2025/02/14/sunsetting-create-react-app));
+> the package manager is **pnpm** (`pnpm-lock.yaml`, `pnpm install --frozen-lockfile` in CI;
+> `allowBuilds` for `core-js`/`es5-ext` in `pnpm-workspace.yaml`).
 
 ---
 
@@ -184,23 +186,29 @@ recompiled from `src/`** (branch `fix_chrome_flyout_drag`, fast-forwarded into `
 ## 4. Phased plan
 
 > Ground rules for every phase: work on a branch (or `opencode` worktree), keep
-> `npm run build && npx vitest run` green before merging, one PR per phase, tag the merge commit.
+> `pnpm run build && pnpm vitest run` green before merging, one PR per phase, tag the merge commit.
 
-### Phase 0 — Safety net (do first, regardless of ambitions)
+### Phase 0 — Safety net (do first, regardless of ambitions) — **DONE 2026-12-19**
 
-1. Commit the currently-verified state (including the passing `src/setupTests.js` +
-   `src/App.test.js` from 2026-12-16) and `git tag v0.3.23-known-good`.
-2. Generate a lockfile (`npm install --package-lock-only` then validate install works) —
-   this is also the moment to **declare `codemirror@^5.65.21` explicitly**.
-3. Keep `test/code_*.js` and `test/fix/*.js` as the corpus for Phase 2 golden tests
-   (see §5); add a README note in `test/` stating they are round-trip fixtures.
+1. ✅ Committed verified state (incl. `src/setupTests.js` + `src/App.test.js`) and tagged
+   `v0.3.23-known-good` on `586711c` (`modernization_2026`); re-verified on Node 26 before
+   tagging: `pnpm test` ✅ 1/1 · `pnpm run build` ✅ compiled.
+2. ✅ Lockfile: **pnpm** (`pnpm-lock.yaml`, pnpm 11); `codemirror@^5.65.21` declared explicitly
+   (was phantom via `react-codemirror`). Full `pnpm install` validated (exit 0, tests + build
+   green on the pnpm tree). `core-js`/`es5-ext` postinstall scripts approved via
+   `allowBuilds` in `pnpm-workspace.yaml` (pnpm ≥10 blocks dep scripts by default; without
+   this the install exits non-zero). Note: the lockfile resolves newer in-range versions
+   (`react-dom` 15.7.0, `react-split-pane` 0.1.92, `react-tabs` 1.1.0) — hence the rebuilt
+   bundle hashes differ; the committed `build/` stays the QA-passed bundle.
+3. ✅ `test/README.md` added: fixtures are the Phase-2 golden corpus; don't edit them to
+   match new generator output.
 
 ### Phase 1 — Toolchain + React 18 (no behavior change)
 
 Goal: same app, same Blockly, modern dev stack. Steps:
 
-1. `npm rm react-scripts`; `npm i -D vite @vitejs/plugin-react vitest jsdom`;
-   `npm i react@^18.3.1 react-dom@^18.3.1`.
+1. `pnpm remove react-scripts`; `pnpm i -D vite @vitejs/plugin-react vitest jsdom`;
+   `pnpm i react@^18.3.1 react-dom@^18.3.1`.
 2. **`index.html` → project root**: replace `%PUBLIC_URL%` with `/BlocksIDE/build/` (or
    `%BASE_URL%` via Vite), add `<script type="module" src="/src/index.jsx"></script>`.
    Keep `public/favicon.ico`, `public/manifest.json` (Vite serves `public/` like CRA).
@@ -253,7 +261,7 @@ Prerequisite: Phase 1 merged. Steps:
    `test/code_*.js` fixtures on the *old* stack (the app runs them headlessly through
    `parseCode` + `Blockly.JavaScript.workspaceToCode`; `node-blockly` even ships a Node entry
    (`_blockly.js`) to run them without jsdom). Commit the outputs as expected files.
-2. `npm rm node-blockly snapsvg imports-loader && npm i blockly@^13`.
+2. `pnpm remove node-blockly snapsvg imports-loader && pnpm i blockly@^13`.
 3. Rewrite `src/blockly.js` to the modern ESM entry points:
    ```js
    import * as Blockly from 'blockly/core';
@@ -300,7 +308,7 @@ the old stack remains fully tagged; Phase 2 touches only `src/blockly.js`,
    `base: '/BlocksIDE/build/'` — or move Pages to the repo root URL and update `base`,
    `homepage`, and the README link together (needs one coordinated release; check the current
    Pages source setting first).
-2. CI on PRs: `npm ci` → `vitest run` → golden suite → `vite build`.
+2. CI on PRs: `pnpm install --frozen-lockfile` → `vitest run` → golden suite → `vite build`.
 3. `npm audit` pass (should now be small), enable Dependabot/Renovate.
 4. Consider React 19 after everything above is stable (removes `ReactDOM.render`, adds
    ref-as-prop; low effort for this codebase but no user-visible need).
@@ -347,7 +355,8 @@ the old stack remains fully tagged; Phase 2 touches only `src/blockly.js`,
 6. **GH Pages breakage during Phase 4** — sequence the deploy-action switch and `build/`
    untracking in one PR; verify Pages source setting before removing the committed folder.
 7. **Lockfile surprises on other machines** — after Phase 0, everything installs from the
-   committed lockfile (`npm ci`), removing the current ad-hoc `node_modules` drift.
+   committed lockfile (`pnpm install --frozen-lockfile`), removing the current ad-hoc
+   `node_modules` drift.
 
 ## 8. Open questions (need product answers before/within phases)
 
