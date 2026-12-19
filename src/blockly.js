@@ -33,6 +33,4 @@ if (Blockly.BlockSvg) {
   };
 }
 
-console.log("Blockly")
-
 module.exports = Blockly;

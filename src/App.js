@@ -49,7 +49,6 @@ class App extends Component {
     }
     window._BIDE.updateWorkspace = function(e){
       let Blockly = window.Blockly
-      console.log("updateWorkspace");
       // Set this on a getCode function
       //if(!window._BIDE.b2c_error){
         let blockly_code = Blockly.JavaScript.workspaceToCode(Blockly.mainWorkspace);

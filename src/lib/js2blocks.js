@@ -47,7 +47,7 @@ import acorn from 'acorn-dynamic-import';
 //var tokens = [];
 //var out1 = document.getElementById("out1");
 
-var debug = true;
+var debug = false;
 
 //var outln = function(msg){
 //  out1.innerHTML += msg+'<br>';
@@ -410,7 +410,7 @@ export function walk1(ast, comments, block_loc, options){
     var block1
     if(name === 'block'){
       block_loc[id] = ast_node.loc
-      console.log(id+' '+ast_node.loc.start.line);
+      if(debug) console.log(id+' '+ast_node.loc.start.line);
       attrs.id = id;
       id += 1;
       block1 = goog.dom.createDom('block');
@@ -1566,7 +1566,7 @@ export function parseCode(code){
       onComment: comments
     };
     ast1 = acorn.parse(code, options);
-    console.log(comments)
+    if(debug) console.log(comments)
     xml1 = walk1(ast1, comments, block_loc);
     //console.log(xml1);
     workspace.clear();
