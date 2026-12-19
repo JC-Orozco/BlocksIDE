@@ -847,7 +847,17 @@ export function walk1(ast, comments, block_loc, options){
     current_node.appendChild(block1);
     var node1 = current_node;
     current_node = statement1;
-    c(node.body, st, node.expression ? "ScopeExpression" : "ScopeBody")
+    if(node.expression){
+      // Arrow function with an expression body: x => x * 2 is x => {return x * 2}
+      var return1 = newNode('block', {type:'bi_return'}, '', node.body);
+      var value1 = newNode('value', {name:'ret'});
+      return1.appendChild(value1);
+      statement1.appendChild(return1);
+      current_node = value1;
+      c(node.body, st, "Expression")
+    } else {
+      c(node.body, st, "ScopeBody")
+    }
     current_node = node1;
   };
 
