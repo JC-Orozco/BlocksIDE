@@ -7,9 +7,14 @@
     <!--
       manifest.json provides metadata used when your web app is added to the
       homescreen on Android. See https://developers.google.com/web/fundamentals/engage-and-retain/web-app-manifest/
+      NOTE: relative hrefs on purpose. Vite's dev HTML transform rebases
+      absolute URLs with `base` (turning /BlocksIDE/build/manifest.json into
+      /BlocksIDE/build/BlocksIDE/build/manifest.json -> 404), while the prod
+      build leaves them untouched. Relative resolves correctly against the
+      page URL (/BlocksIDE/build/) in dev and on GitHub Pages alike.
     -->
-    <link rel="manifest" href="/BlocksIDE/build/manifest.json">
-    <link rel="shortcut icon" href="/BlocksIDE/build/favicon.ico">
+    <link rel="manifest" href="manifest.json">
+    <link rel="shortcut icon" href="favicon.ico">
     <title>React App</title>
   </head>
   <body>

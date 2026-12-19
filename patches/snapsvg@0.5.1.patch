@@ -1,0 +1,20 @@
+diff --git a/.npmignore b/.npmignore
+deleted file mode 100644
+index 8f4bf8a2ea829a7af2025be0a04781aa0d8e6152..0000000000000000000000000000000000000000
+diff --git a/dist/snap.svg.js b/dist/snap.svg.js
+index 42798a5ed50572202efc0b8ce3d1548b4eaa884f..2cd80c8857df25b326c37373dead880a513f2034 100644
+--- a/dist/snap.svg.js
++++ b/dist/snap.svg.js
+@@ -36,6 +36,12 @@
+ // └────────────────────────────────────────────────────────────┘ \\
+ 
+ (function (glob) {
++    // Phase-1 pnpm patch (MIGRATION.md section 4): declare `eve` in this IIFE
++    // scope. The concatenated eve code assigns the bare global
++    // `eve = function (...)` — an implicit sloppy-mode global that is a
++    // ReferenceError under Vite's strict ESM. snapsvg/eve are deleted again
++    // in Phase 2.
++    var eve;
+     var version = "0.5.0",
+         has = "hasOwnProperty",
+         separator = /[\.\/]/,
