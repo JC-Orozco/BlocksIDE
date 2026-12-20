@@ -49,7 +49,7 @@ class App extends Component {
       let Blockly = window.Blockly
       // Set this on a getCode function
       //if(!window._BIDE.b2c_error){
-        let blockly_code = Blockly.JavaScript.workspaceToCode(Blockly.mainWorkspace);
+        let blockly_code = Blockly.JavaScript.workspaceToCode(Blockly.getMainWorkspace());
         window._BIDE.blockly_code = blockly_code;
         try{
           window._BIDE.editor2.setValue(blockly_code)

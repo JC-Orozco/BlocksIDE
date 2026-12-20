@@ -109,30 +109,24 @@ export function installGeneratorCompat(Blockly) {
     return out + code + nextCode;
   };
 
-  // Fork blockToCode, verbatim modulo v13 API renames:
-  //
-  //     if (a.disabled || a.getInheritedDisabled())
-  //       return this.blockToCode(a.getNextBlock(), b, c);   // UNWRAP
-  //
-  // When a statement chain contains a disabled block, the fork replaced it
-  // with its own tail — so an all-disabled chain (e.g. js2blocks' trailing
-  // bi_comment block for end-of-file comments, which walk1 always marks
-  // disabled) generated exactly '', letting the next top-level block's text
-  // start at position 0 of workspaceToCode's output. The committed golden
-  // snapshots depend on this: no snapshot has a '//' line directly after a
-  // code line, because every file-final comment sat in that disabled block.
-  // v13 instead returns '' *without* unwrapping, which strands the comment
-  // after the code (visible as a reorder in code_paths1.js).
-  // Fork: a disabled top block still triggered getStatementStash() — which
-  // CLEARS the pending stash (STATEMENT_STASH_PEND, set by stashStatement's
-  // null-code path) — even though its own code was skipped. v13 returns ''
-  // for disabled blocks before any generator runs, so replicate the flush
-  // here; without it a pend from an earlier block leaks into the next
-  // top-level chunk (visible in code_paths1.js).
+  // Fork-parity workspaceToCode. The fork's loop reads the statement stash
+  // BEFORE each top block (getStatementStash() also CLEARS STATEMENT_STASH_PEND
+  // set via stashStatement's null-code path), so a stash produced inside one
+  // block's generation lands at the start of its own chunk rather than
+  // leaking to the next — v13 has no stash mechanism at all, so replicate both
+  // here. Verified against code_class1/code_export1 snapshots: with an empty
+  // stash this is byte-identical to v13's own loop.
   gen.workspaceToCode = function (workspace) {
     if (!workspace) {
-      console.warn('No workspace specified in workspaceToCode call.  Guessing.');
-      workspace = Blockly.getMainWorkspace();
+      // The app (App.jsx updateWorkspace) and tests always pass a workspace;
+      // only fall back silently when the facade knows the main one, matching
+      // v13 behaviour without the dev-console noise on headless fallbacks.
+      workspace =
+        typeof Blockly.getMainWorkspace === 'function' ? Blockly.getMainWorkspace() : null;
+      if (!workspace) {
+        console.warn('No workspace specified in workspaceToCode call.  Guessing.');
+        return '';
+      }
     }
     const code = [];
     this.init(workspace);
@@ -162,15 +156,12 @@ export function installGeneratorCompat(Blockly) {
     return out.replace(/[ \t]+\n/g, '\n');
   };
 
-  // Fork blockToCode parity for disabled blocks. The fork skipped a disabled
-  // block WITHOUT unwrapping its next chain (`if (a.disabled ||
-  // a.getInheritedDisabled()) return this.blockToCode(a.getNextBlock(),b,c)`
-  // in node-blockly's bundle — an unwrap, not a drop; note also that v13's
-  // isEnabled() check subsumes getInheritedDisabled()). Empirically pinned by
-  // code_paths1.js: with plain v13 semantics the file-final trailing-comment
-  // block emits after the code; the fork's guard order reproduces the
-  // committed snapshot ordering. Do NOT extend this to commented-but-enabled
-  // blocks — that breaks 11 other fixtures.
+  // Fork blockToCode parity for disabled blocks: the fork's headless bundle
+  // unwrapped a disabled block's next chain (`if (a.disabled ||
+  // a.getInheritedDisabled()) return this.blockToCode(a.getNextBlock(),b,c)`);
+  // v13's isEnabled() check subsumes getInheritedDisabled(). Kept for fidelity.
+  // NOTE: do NOT extend this to commented-but-enabled blocks — verified
+  // empirically that it breaks 11 other fixtures.
   gen.blockToCode = function (block, skipNext) {
     if (!block) return '';
     // Fork parity for disabled blocks only: the fork's headless bundle

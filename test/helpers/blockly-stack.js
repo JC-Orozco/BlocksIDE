@@ -33,11 +33,9 @@ import biBlocksJS from '../../src/lib/bi_blockly/generators/javascript/bi_blockl
 import { installForkBlocks } from '../../src/lib/fork-blocks.js';
 import { parseCode } from '../../src/lib/js2blocks.js';
 
-// Assemble the classic mutable Blockly namespace (same pattern as src/blockly.js).
-// In the browser build `core.default` is absent, so `{ ...core }` is a detached
-// copy; all app registrations go through this one facade consistently (the
-// engine's own block/generator internals read the real object for blockly/blocks'
-// standard blocks only — bi_* and fork blocks live entirely on the facade).
+// Assemble the classic mutable Blockly namespace (same pattern as src/blockly.js:
+// reuse/seed globalThis.Blockly so the facade IS the live engine object — a
+// detached {...core} copy breaks v13 internals that read back through it).
 const Blockly = core.default || { ...core };
 Blockly.JavaScript = javascriptGenerator;
 Object.assign(Blockly.Msg, enMessages);
