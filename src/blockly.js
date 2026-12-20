@@ -30,7 +30,11 @@ import { installForkBlocks } from './lib/fork-blocks.js';
 
 // Assemble the classic mutable Blockly namespace.
 // Vitest/Node resolve blockly/core -> core-node.js (CJS): namespace has `default`.
-// Vite browser build resolves -> blockly.mjs (ESM): named exports, no default.
+// Vite browser build resolves -> blockly.mjs (ESM): named exports, no default —
+// so `{ ...core }` is a detached copy. That is deliberate: all app modules
+// (blocks, generators, js2blocks) receive this facade as a parameter and use
+// it consistently, while blockly/blocks' own registrations land on the real
+// engine object and stay reachable through the copied `Blocks` map reference.
 const Blockly = core.default || { ...core };
 
 // Set up Blockly.JavaScript from the javascript generator
