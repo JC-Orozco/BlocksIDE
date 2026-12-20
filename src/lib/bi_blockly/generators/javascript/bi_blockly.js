@@ -23,13 +23,13 @@
 // Phase 1: CJS module.exports -> ESM default export (MIGRATION.md §4 step 7).
 export default function(Blockly){
 
-Blockly.JavaScript['bi_comment'] = function(block) {
+Blockly.JavaScript.forBlock['bi_comment'] = function(block) {
   // TODO: Assemble JavaScript into code variable.
   var code = ''; // '...;\n';
   return code;
 };
 
-Blockly.JavaScript['bi_assignment'] = function(block) {
+Blockly.JavaScript.forBlock['bi_assignment'] = function(block) {
   var value_left = Blockly.JavaScript.valueToCode(block, 'A', Blockly.JavaScript.ORDER_ATOMIC);
   var value_right = Blockly.JavaScript.valueToCode(block, 'B', Blockly.JavaScript.ORDER_ATOMIC);
   var text_operator = block.getFieldValue('OP');
@@ -37,7 +37,7 @@ Blockly.JavaScript['bi_assignment'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['bi_assignment_return'] = function(block) {
+Blockly.JavaScript.forBlock['bi_assignment_return'] = function(block) {
   var value_left = Blockly.JavaScript.valueToCode(block, 'A', Blockly.JavaScript.ORDER_ATOMIC);
   var value_right = Blockly.JavaScript.valueToCode(block, 'B', Blockly.JavaScript.ORDER_ATOMIC);
   var text_operator = block.getFieldValue('OP');
@@ -45,7 +45,7 @@ Blockly.JavaScript['bi_assignment_return'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['bi_math_arithmetic'] = function(block) {
+Blockly.JavaScript.forBlock['bi_math_arithmetic'] = function(block) {
   // Basic arithmetic operators, and power.
   var OPERATORS = {
     'ADD': [' + ', Blockly.JavaScript.ORDER_ADDITION],
@@ -73,7 +73,7 @@ Blockly.JavaScript['bi_math_arithmetic'] = function(block) {
   return [code, order];
 };
 
-Blockly.JavaScript['bi_logic_compare'] = function(block) {
+Blockly.JavaScript.forBlock['bi_logic_compare'] = function(block) {
   // Comparison operator.
   var OPERATORS = {
     'EQ': '==',
@@ -92,7 +92,7 @@ Blockly.JavaScript['bi_logic_compare'] = function(block) {
   return [code, order];
 };
 
-Blockly.JavaScript['bi_logic_operation'] = function(block) {
+Blockly.JavaScript.forBlock['bi_logic_operation'] = function(block) {
   // Operations 'and', 'or'.
   var operator = (block.getFieldValue('OP') === 'AND') ? '&&' : '||';
   var order = (operator === '&&') ? Blockly.JavaScript.ORDER_LOGICAL_AND :
@@ -117,7 +117,7 @@ Blockly.JavaScript['bi_logic_operation'] = function(block) {
   return [code, order];
 };
   
-Blockly.JavaScript['bi_try_catch'] = function(block) {
+Blockly.JavaScript.forBlock['bi_try_catch'] = function(block) {
   var statement_try = Blockly.JavaScript.statementToCode(block, 'try');
   var statement_catch = Blockly.JavaScript.statementToCode(block, 'catch');
   var statement_finally = Blockly.JavaScript.statementToCode(block, 'finally');
@@ -126,20 +126,20 @@ Blockly.JavaScript['bi_try_catch'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['bi_catch'] = function(block) {
+Blockly.JavaScript.forBlock['bi_catch'] = function(block) {
   var statement_catch = Blockly.JavaScript.statementToCode(block, 'catch');
   var text_parameter = block.getFieldValue('parameter');
   var code = 'catch('+text_parameter+'){\n'+statement_catch+'}\n';
   return code;
 };
 
-Blockly.JavaScript['bi_throw'] = function(block) {
+Blockly.JavaScript.forBlock['bi_throw'] = function(block) {
   var value_throw = Blockly.JavaScript.valueToCode(block, 'throw', Blockly.JavaScript.ORDER_ATOMIC);
   var code = 'throw '+value_throw+'\n';
   return code;
 };
 
-Blockly.JavaScript['bi_yield'] = function(block) {
+Blockly.JavaScript.forBlock['bi_yield'] = function(block) {
   var value_yield = Blockly.JavaScript.valueToCode(block, 'yield', Blockly.JavaScript.ORDER_ATOMIC);
   var checkbox_delegate = block.getFieldValue('delegate') === 'TRUE';
   var code = '';
@@ -152,7 +152,7 @@ Blockly.JavaScript['bi_yield'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['bi_yield_return'] = function(block) {
+Blockly.JavaScript.forBlock['bi_yield_return'] = function(block) {
   var value_yield = Blockly.JavaScript.valueToCode(block, 'yield', Blockly.JavaScript.ORDER_ATOMIC);
   var checkbox_delegate = block.getFieldValue('delegate') === 'TRUE';
   var code = '';
@@ -166,12 +166,12 @@ Blockly.JavaScript['bi_yield_return'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['bi_export'] = function(block) {
+Blockly.JavaScript.forBlock['bi_export'] = function(block) {
   var statement_chain = Blockly.JavaScript.statementToCode(block, 'export');
   return 'export '+statement_chain
 }
 
-Blockly.JavaScript['bi_import'] = function(block) {
+Blockly.JavaScript.forBlock['bi_import'] = function(block) {
 //  var value_import = Blockly.JavaScript.valueToCode(block, 'import', Blockly.JavaScript.ORDER_ATOMIC);
   var codeArr = new Array(block.itemCount_-1);
   for (var n = 1; n < block.itemCount_; n++) {
@@ -189,34 +189,39 @@ Blockly.JavaScript['bi_import'] = function(block) {
   return code
 }
 
-Blockly.JavaScript['bi_import_as'] = function(block) {
+Blockly.JavaScript.forBlock['bi_import_as'] = function(block) {
   var text_import = block.getFieldValue('input');
   var text_as = block.getFieldValue('as');
   var code = text_import+' as '+text_as
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 }
 
-Blockly.JavaScript['bi_code_part'] = function(block) {
+Blockly.JavaScript.forBlock['bi_code_part'] = function(block) {
   var text_code = block.getFieldValue('code');
   var code = text_code;
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 };
 
-Blockly.JavaScript['bi_code_line'] = function(block) {
+Blockly.JavaScript.forBlock['bi_code_line'] = function(block) {
   var text_code = block.getFieldValue('code');
   var code = text_code+"\n";
   return code;
 };
 
-Blockly.JavaScript['bi_access_field'] = function(block) {
-  var value_variable = Blockly.JavaScript.variableDB_.getName(block.getFieldValue('variable'), Blockly.Variables.NAME_TYPE);
+Blockly.JavaScript.forBlock['bi_access_field'] = function(block) {
+  // Phase 2 (MIGRATION.md §3): v13 removed variableDB_. The fork resolved the
+  // variable id via variableDB_.getName(id, NAME_TYPE); v13's field_variable
+  // returns the variable name directly. Handle both via a guarded lookup.
+  var varValue = block.getFieldValue('variable');
+  var nameDB = Blockly.JavaScript.nameDB_ || Blockly.JavaScript.variableDB_;
+  var value_variable = nameDB ? nameDB.getName(varValue, 'VARIABLE') : varValue;
   var text_field = block.getFieldValue('field');
   var value_input = Blockly.JavaScript.valueToCode(block, 'input', Blockly.JavaScript.ORDER_ATOMIC);
   var code = value_variable+"."+text_field+" = "+value_input+"\n";
   return code;
 };
 
-Blockly.JavaScript['bi_set_to'] = function(block) {
+Blockly.JavaScript.forBlock['bi_set_to'] = function(block) {
   var text_code = block.getFieldValue('code');
   var value_input = Blockly.JavaScript.valueToCode(block, 'input', Blockly.JavaScript.ORDER_ATOMIC);
   var code = text_code+" = "+value_input+"\n";
@@ -224,14 +229,15 @@ Blockly.JavaScript['bi_set_to'] = function(block) {
 };
 
 // Fix, init statements must be separated by a comma
-Blockly.JavaScript['bi_for'] = function(block) {
-  Blockly.Generator.prototype.STATEMENT_PREFIX = ', '
+Blockly.JavaScript.forBlock['bi_for'] = function(block) {
+  // Phase 2 (MIGRATION.md §3): Generator.prototype.STATEMENT_PREFIX → JavaScript.STATEMENT_PREFIX (instance property)
+  Blockly.JavaScript.STATEMENT_PREFIX = ', '
   var statement_init = Blockly.JavaScript.statementToCode(block, 'init');
-  Blockly.Generator.prototype.STATEMENT_PREFIX = null;
+  Blockly.JavaScript.STATEMENT_PREFIX = null;
   var value_test = Blockly.JavaScript.valueToCode(block, 'test', Blockly.JavaScript.ORDER_ATOMIC);
-  Blockly.Generator.prototype.STATEMENT_PREFIX = ', '
+  Blockly.JavaScript.STATEMENT_PREFIX = ', '
   var statement_update = Blockly.JavaScript.statementToCode(block, 'update');
-  Blockly.Generator.prototype.STATEMENT_PREFIX = null;
+  Blockly.JavaScript.STATEMENT_PREFIX = null;
   var statement_chain = Blockly.JavaScript.statementToCode(block, 'chain');
   // g on this REGEX means match all ocurences 
   statement_init = statement_init.replace(', ', '').replace(/\n {2}/g, '').trim();
@@ -240,7 +246,7 @@ Blockly.JavaScript['bi_for'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['bi_for_in'] = function(block) {
+Blockly.JavaScript.forBlock['bi_for_in'] = function(block) {
   var text_var = block.getFieldValue('var');
   var value_array = Blockly.JavaScript.valueToCode(block, 'array', Blockly.JavaScript.ORDER_ATOMIC);
   var statement_chain = Blockly.JavaScript.statementToCode(block, 'chain');
@@ -248,7 +254,7 @@ Blockly.JavaScript['bi_for_in'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['bi_switch'] = function(block) {
+Blockly.JavaScript.forBlock['bi_switch'] = function(block) {
   var value_switch = Blockly.JavaScript.valueToCode(block, 'switch', Blockly.JavaScript.ORDER_ATOMIC);
   var statement_default = Blockly.JavaScript.statementToCode(block, 'default');
   var codeArr = new Array(block.itemCount_-1);
@@ -260,22 +266,22 @@ Blockly.JavaScript['bi_switch'] = function(block) {
   return code;
 }
 
-Blockly.JavaScript['bi_case'] = function(block) {
+Blockly.JavaScript.forBlock['bi_case'] = function(block) {
   var value_case = Blockly.JavaScript.valueToCode(block, 'case', Blockly.JavaScript.ORDER_ATOMIC);
   var statement_st = Blockly.JavaScript.statementToCode(block, 'statement');  
   var code = 'case '+value_case+':' + statement_st //+ '\n';
   return [code, Blockly.JavaScript.ORDER_ATOMIC];  
 }
 
-Blockly.JavaScript['bi_continue'] = function(block) {
+Blockly.JavaScript.forBlock['bi_continue'] = function(block) {
   return '\ncontinue\n'
 }
 
-Blockly.JavaScript['bi_break'] = function(block) {
+Blockly.JavaScript.forBlock['bi_break'] = function(block) {
   return '\nbreak\n'  
 }
 
-Blockly.JavaScript['bi_s1'] = function(block) {
+Blockly.JavaScript.forBlock['bi_s1'] = function(block) {
   // Create a list with any number of elements of any type.
   var value_chain = Blockly.JavaScript.valueToCode(block, 'chain', Blockly.JavaScript.ORDER_ATOMIC);
   var codeArr = new Array(block.itemCount_); // block.itemCount_);
@@ -297,7 +303,7 @@ Blockly.JavaScript['bi_s1'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['bi_call_statement'] = function(block) {
+Blockly.JavaScript.forBlock['bi_call_statement'] = function(block) {
   // Create a list with any number of elements of any type.
   var text_name = block.getFieldValue('NAME');
   var value_chain = Blockly.JavaScript.valueToCode(block, 'chain', Blockly.JavaScript.ORDER_ATOMIC);
@@ -319,7 +325,7 @@ Blockly.JavaScript['bi_call_statement'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['bi_call'] = function(block) {
+Blockly.JavaScript.forBlock['bi_call'] = function(block) {
   // Create a list with any number of elements of any type.
   var text_name = block.getFieldValue('NAME');
   var value_chain = Blockly.JavaScript.valueToCode(block, 'chain', Blockly.JavaScript.ORDER_ATOMIC);
@@ -341,7 +347,7 @@ Blockly.JavaScript['bi_call'] = function(block) {
   //return code;
 };
 
-Blockly.JavaScript['bi_direct_call_editable'] = function(block) {
+Blockly.JavaScript.forBlock['bi_direct_call_editable'] = function(block) {
   var value_function = Blockly.JavaScript.valueToCode(block, 'function', Blockly.JavaScript.ORDER_ATOMIC);
   var value_chain = Blockly.JavaScript.valueToCode(block, 'chain', Blockly.JavaScript.ORDER_ATOMIC);
   var codeArr = new Array(block.itemCount_-1); // block.itemCount_);
@@ -362,7 +368,7 @@ Blockly.JavaScript['bi_direct_call_editable'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['bi_direct_call_editable_return'] = function(block) {
+Blockly.JavaScript.forBlock['bi_direct_call_editable_return'] = function(block) {
   var value_function = Blockly.JavaScript.valueToCode(block, 'function', Blockly.JavaScript.ORDER_ATOMIC);
   var value_chain = Blockly.JavaScript.valueToCode(block, 'chain', Blockly.JavaScript.ORDER_ATOMIC);
   var codeArr = new Array(block.itemCount_-1); // block.itemCount_);
@@ -383,7 +389,7 @@ Blockly.JavaScript['bi_direct_call_editable_return'] = function(block) {
   //return code;
 };
   
-Blockly.JavaScript['bi_call_editable'] = function(block) {
+Blockly.JavaScript.forBlock['bi_call_editable'] = function(block) {
   var text_name = block.getFieldValue('NAME');
   var value_chain = Blockly.JavaScript.valueToCode(block, 'chain', Blockly.JavaScript.ORDER_ATOMIC);
   var codeArr = new Array(block.itemCount_-1); // block.itemCount_);
@@ -404,7 +410,7 @@ Blockly.JavaScript['bi_call_editable'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['bi_call_editable_return'] = function(block) {
+Blockly.JavaScript.forBlock['bi_call_editable_return'] = function(block) {
   var text_name = block.getFieldValue('NAME');
   var value_chain = Blockly.JavaScript.valueToCode(block, 'chain', Blockly.JavaScript.ORDER_ATOMIC);
   var codeArr = new Array(block.itemCount_-1); // block.itemCount_);
@@ -425,7 +431,7 @@ Blockly.JavaScript['bi_call_editable_return'] = function(block) {
   //return code;
 };
 
-Blockly.JavaScript['bi_function_return'] = function(block) {
+Blockly.JavaScript.forBlock['bi_function_return'] = function(block) {
   //var text_name = block.getFieldValue('name');
   var function_type = block.getFieldValue('function_type');
   var text_name = block.getFieldValue('name');
@@ -440,7 +446,7 @@ Blockly.JavaScript['bi_function_return'] = function(block) {
   //return code;
 };
 
-Blockly.JavaScript['bi_function'] = function(block) {
+Blockly.JavaScript.forBlock['bi_function'] = function(block) {
   var text_name = block.getFieldValue('name');
   var function_type = block.getFieldValue('function_type');
   var text_args = block.getFieldValue('args');
@@ -451,14 +457,14 @@ Blockly.JavaScript['bi_function'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['bi_return'] = function(block) {
+Blockly.JavaScript.forBlock['bi_return'] = function(block) {
   var value_ret = Blockly.JavaScript.valueToCode(block, 'ret', Blockly.JavaScript.ORDER_ATOMIC);
   var code = 'return '+value_ret+'\n';
   //return [code, Blockly.JavaScript.ORDER_ATOMIC];
   return code;
 };
 
-Blockly.JavaScript['bi_maps_set'] = function(block) {
+Blockly.JavaScript.forBlock['bi_maps_set'] = function(block) {
   var text_name = block.getFieldValue('name');
   var text_val = block.getFieldValue('val');
   var statements_chain = Blockly.JavaScript.statementToCode(block, 'chain');
@@ -471,7 +477,7 @@ Blockly.JavaScript['bi_maps_set'] = function(block) {
   //return code;
 };
 
-Blockly.JavaScript['bi_maps_get'] = function(block) {
+Blockly.JavaScript.forBlock['bi_maps_get'] = function(block) {
   var text_name = block.getFieldValue('name');
   var statements_chain = Blockly.JavaScript.statementToCode(block, 'chain');
   var chain = statements_chain;
@@ -483,7 +489,7 @@ Blockly.JavaScript['bi_maps_get'] = function(block) {
   //return code;
 };
   
-Blockly.JavaScript['bi_var'] = function(block) {
+Blockly.JavaScript.forBlock['bi_var'] = function(block) {
   var var_type = block.getFieldValue('var_type');
   var text_var = block.getFieldValue('var');
   var value_val = Blockly.JavaScript.valueToCode(block, 'val', Blockly.JavaScript.ORDER_ATOMIC);
@@ -497,14 +503,14 @@ Blockly.JavaScript['bi_var'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['bi_var_name'] = function(block) {
+Blockly.JavaScript.forBlock['bi_var_name'] = function(block) {
   var text_name = block.getFieldValue('NAME');
   var code = text_name;
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
   //return code;
 };
 
-Blockly.JavaScript['bi_new'] = function(block) {
+Blockly.JavaScript.forBlock['bi_new'] = function(block) {
   var value_chain = Blockly.JavaScript.valueToCode(block, 'chain', Blockly.JavaScript.ORDER_ATOMIC);
   var chain = value_chain.trim();
   var code = "new "+chain;
@@ -512,7 +518,7 @@ Blockly.JavaScript['bi_new'] = function(block) {
   //return code;
 };
 
-Blockly.JavaScript['bi_anonymous_class'] = function(block) {
+Blockly.JavaScript.forBlock['bi_anonymous_class'] = function(block) {
   var text_name = block.getFieldValue('NAME');
   var text_extends = block.getFieldValue('extends');
   var statement_chain = Blockly.JavaScript.statementToCode(block, 'chain');
@@ -524,7 +530,7 @@ Blockly.JavaScript['bi_anonymous_class'] = function(block) {
   //return code;
 };
 
-Blockly.JavaScript['bi_class'] = function(block) {
+Blockly.JavaScript.forBlock['bi_class'] = function(block) {
   var text_name = block.getFieldValue('NAME');
   var text_extends = block.getFieldValue('extends');
   var statement_chain = Blockly.JavaScript.statementToCode(block, 'chain');
@@ -536,22 +542,22 @@ Blockly.JavaScript['bi_class'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['bi_static'] = function(block) {
+Blockly.JavaScript.forBlock['bi_static'] = function(block) {
   var statement_chain = Blockly.JavaScript.statementToCode(block, 'static');
   return 'static '+statement_chain
 }
 
-Blockly.JavaScript['bi_get'] = function(block) {
+Blockly.JavaScript.forBlock['bi_get'] = function(block) {
   var statement_chain = Blockly.JavaScript.statementToCode(block, 'get');
   return 'get '+statement_chain
 }
 
-Blockly.JavaScript['bi_set'] = function(block) {
+Blockly.JavaScript.forBlock['bi_set'] = function(block) {
   var statement_chain = Blockly.JavaScript.statementToCode(block, 'set');
   return 'set '+statement_chain
 }
 
-Blockly.JavaScript['bi_field'] = function(block) {
+Blockly.JavaScript.forBlock['bi_field'] = function(block) {
   var value_chain = Blockly.JavaScript.valueToCode(block, 'chain', Blockly.JavaScript.ORDER_ATOMIC);
   var text_name = block.getFieldValue('NAME');
   var chain = '';
@@ -567,7 +573,7 @@ Blockly.JavaScript['bi_field'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['bi_field_return'] = function(block) {
+Blockly.JavaScript.forBlock['bi_field_return'] = function(block) {
   var value_chain = Blockly.JavaScript.valueToCode(block, 'chain', Blockly.JavaScript.ORDER_ATOMIC);
   var text_name = block.getFieldValue('NAME');
   var chain = '';
@@ -583,7 +589,7 @@ Blockly.JavaScript['bi_field_return'] = function(block) {
   //return code;
 };
 
-Blockly.JavaScript['bi_string_return'] = function(block) {
+Blockly.JavaScript.forBlock['bi_string_return'] = function(block) {
   var value_chain = Blockly.JavaScript.valueToCode(block, 'chain', Blockly.JavaScript.ORDER_ATOMIC);
   var text_name = block.getFieldValue('NAME');
   var chain = '';
@@ -599,7 +605,7 @@ Blockly.JavaScript['bi_string_return'] = function(block) {
   //return code;
 };
 
-Blockly.JavaScript['bi_index'] = function(block) {
+Blockly.JavaScript.forBlock['bi_index'] = function(block) {
   var value_chain = Blockly.JavaScript.valueToCode(block, 'chain', Blockly.JavaScript.ORDER_ATOMIC);
   var value_index = Blockly.JavaScript.valueToCode(block, 'index', Blockly.JavaScript.ORDER_ATOMIC);  
   var chain = '';
@@ -611,7 +617,7 @@ Blockly.JavaScript['bi_index'] = function(block) {
   //return code;
 };
 
-Blockly.JavaScript['bi_adaptor'] = function(block) {
+Blockly.JavaScript.forBlock['bi_adaptor'] = function(block) {
   var statements_chain = Blockly.JavaScript.statementToCode(block, 'chain');
   var chain = statements_chain.trim();
   var code = chain;
@@ -620,7 +626,7 @@ Blockly.JavaScript['bi_adaptor'] = function(block) {
   //return code;
 };
 
-Blockly.JavaScript['bi_statement'] = function(block) {
+Blockly.JavaScript.forBlock['bi_statement'] = function(block) {
   var statements_chain = Blockly.JavaScript.statementToCode(block, 'chain');
   var chain = statements_chain.trim();
   var code = chain;
@@ -629,7 +635,7 @@ Blockly.JavaScript['bi_statement'] = function(block) {
   //return code;
 };
 
-Blockly.JavaScript['bi_unary'] = function(block) {
+Blockly.JavaScript.forBlock['bi_unary'] = function(block) {
   function isLetter(c) {
     return c.toLowerCase() !== c.toUpperCase();
   }
@@ -643,7 +649,7 @@ Blockly.JavaScript['bi_unary'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['bi_unary_return'] = function(block) {
+Blockly.JavaScript.forBlock['bi_unary_return'] = function(block) {
   function isLetter(c) {
     return c.toLowerCase() !== c.toUpperCase();
   }
@@ -657,7 +663,7 @@ Blockly.JavaScript['bi_unary_return'] = function(block) {
   //return code;
 };
   
-Blockly.JavaScript['bi_unary_postfix'] = function(block) {
+Blockly.JavaScript.forBlock['bi_unary_postfix'] = function(block) {
   function isLetter(c) {
     return c.toLowerCase() !== c.toUpperCase();
   }
@@ -671,7 +677,7 @@ Blockly.JavaScript['bi_unary_postfix'] = function(block) {
   return code;
 };
 
-Blockly.JavaScript['bi_unary_postfix_return'] = function(block) {
+Blockly.JavaScript.forBlock['bi_unary_postfix_return'] = function(block) {
   function isLetter(c) {
     return c.toLowerCase() !== c.toUpperCase();
   }
@@ -685,7 +691,7 @@ Blockly.JavaScript['bi_unary_postfix_return'] = function(block) {
   //return code;
 };
 
-Blockly.JavaScript['bi_spread'] = function(block) {
+Blockly.JavaScript.forBlock['bi_spread'] = function(block) {
   var value_name = Blockly.JavaScript.valueToCode(block, 'arg_array', Blockly.JavaScript.ORDER_ATOMIC);
   var code = '...'+value_name;
   return [code, Blockly.JavaScript.ORDER_ATOMIC];

@@ -449,12 +449,14 @@ class Blockly1 extends Component {
       blocklyDiv.style.top = '0px' // y + 'px';
       blocklyDiv.style.width = blocklyArea.offsetWidth + 'px';
       blocklyDiv.style.height = blocklyArea.offsetHeight + 'px';
-      Blockly.svgResize(workspace);
+      // Phase 2 (MIGRATION.md §3): svgResize() is now a global function, no workspace arg
+      Blockly.svgResize();
     };
     //window.addEventListener('resize', onresize, false);
     window._BIDE.resize.addCallback(onresize)
     onresize();
-    Blockly.svgResize(workspace);
+    // Phase 2 (MIGRATION.md §3): svgResize() is now a global function, no workspace arg
+    Blockly.svgResize();
   }
   render() {
     var styleDiv = {

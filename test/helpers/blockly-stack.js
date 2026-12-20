@@ -1,62 +1,87 @@
 // Headless Blockly stack for the golden/generator suites (MIGRATION.md §5.2-5.3).
 //
+// Phase 2 (MIGRATION.md §5): Retargeted from node-blockly to blockly@^13.
+// Key changes:
+// - Blockly namespace assembled from v13 named exports (ESM) or CJS default
+// - Blockly.JavaScript set from javascriptGenerator
+// - Blockly.Msg populated from blockly/msg/en
+// - AddSub compatibility machinery installed via src/lib/addsub.js
+// - Blockly.getMainWorkspace() overridden on the facade: v13 tracks the main
+//   workspace internally (set by inject()); headless tests have no injection,
+//   so the facade function is retargeted at the fresh bare Workspace.
+// - cleanUp: v13 removed it from Workspace entirely (auto re-layout); the
+//   guarded no-op keeps parseCode running its real code path.
+// - domToWorkspace arg order swapped: (workspace, xml) → (xml, workspace)
+// - Xml.textToDom removed in v13 → DOMParser here (jsdom provides it)
+//
 // Why this file assembles the stack itself instead of importing src/blockly.js:
 // - src/setupTests.jsx globally vi.mock()s './blockly', so a test importing
 //   src/blockly.js would receive the stub, not the engine. The suites therefore
-//   register the same pieces src/blockly.js does, directly from node-blockly.
-// - MIGRATION.md §5.2 sketched the node build (_blockly.js); probing showed its
-//   goog.dom.createDom returns XML-shim nodes without ParentNode.append, which
-//   src/lib/js2blocks.js requires (js2blocks.js:440). The browser build
-//   (browser-raw.js — the very bundle the app loads) creates real DOM nodes and
-//   runs under jsdom, so it is used here: the app's stack, higher fidelity,
-//   still headless.
+//   register the same pieces src/blockly.js does, directly from blockly@13.
 // - The app's workspace comes from Blockly.inject() (a WorkspaceSvg); a bare
-//   Blockly.Workspace is used here instead. The only API the app's parseCode
-//   path needs from the workspace that a bare Workspace lacks is cleanUp_(),
-//   which is a WorkspaceSvg-only *visual* re-layout (moveBy/snapToGrid/resize
-//   event — blockly_compressed_browser.js:1068) and cannot influence
-//   workspaceToCode output. A no-op with the same name is installed so parseCode
-//   runs its real code path.
-//
-// Phase 2 (MIGRATION.md §5): this helper is the single seam to retarget — swap
-// the node-blockly imports for blockly/core and re-check the two workspace
-// assumptions above (cleanUp_ shim; domToWorkspace argument order).
+//   Blockly.Workspace is used here instead. It cannot influence workspaceToCode
+//   output, so the golden/generator results are unaffected.
 
-import Blockly from 'node-blockly/browser-raw.js';
-import jsGenerator from 'node-blockly/lib/javascript_compressed';
+import * as core from 'blockly/core';
+import 'blockly/blocks';
+import { javascriptGenerator } from 'blockly/javascript';
+import * as enMessages from 'blockly/msg/en';
+import { installAddSub } from '../../src/lib/addsub.js';
+import { installGeneratorCompat } from '../../src/lib/generator-compat.js';
 import biBlocks from '../../src/lib/bi_blockly/blocks/bi_blockly.js';
 import biBlocksJS from '../../src/lib/bi_blockly/generators/javascript/bi_blockly.js';
+import { installForkBlocks } from '../../src/lib/fork-blocks.js';
 import { parseCode } from '../../src/lib/js2blocks.js';
+
+// Assemble the classic mutable Blockly namespace (same pattern as src/blockly.js).
+const Blockly = core.default || { ...core };
+Blockly.JavaScript = javascriptGenerator;
+Object.assign(Blockly.Msg, enMessages);
+
+// Install AddSub compatibility machinery
+installAddSub(Blockly);
+
+// Install generator compatibility shims (verbatim comment emission)
+installGeneratorCompat(Blockly);
 
 // Same registration order as src/blockly.js (the app's module).
 biBlocks(Blockly);
-jsGenerator(Blockly);
 biBlocksJS(Blockly);
+
+// Fork's custom "standard" blocks (AddSub lists_create_with override + maps_*).
+installForkBlocks(Blockly);
+
+// v13: getMainWorkspace() returns the workspace captured by inject(). Headless
+// tests never inject, so retarget the facade function at the current workspace.
+let currentWorkspace = null;
+Blockly.getMainWorkspace = () => currentWorkspace;
 
 // A fresh headless workspace wired the way App.jsx wires the app:
 // window.Blockly + window._BIDE.updateWorkspace() (App.jsx:52-65, minus the
 // editor2 sync). parseCode reads exactly these globals.
 export function newHeadlessWorkspace() {
   window.Blockly = Blockly;
+  const workspace = new Blockly.Workspace();
+  if (typeof workspace.cleanUp !== 'function') {
+    // See header: v13 removed cleanUp from Workspace; parseCode guards it.
+    workspace.cleanUp = function () {};
+  }
+  currentWorkspace = workspace;
   window._BIDE = {
     b2c_error: false,
     blockly_code: '',
     updateWorkspace: () => {
-      window._BIDE.blockly_code = Blockly.JavaScript.workspaceToCode(Blockly.mainWorkspace);
+      window._BIDE.blockly_code = Blockly.JavaScript.workspaceToCode(
+        Blockly.getMainWorkspace()
+      );
     },
   };
-  const workspace = new Blockly.Workspace();
-  if (typeof workspace.cleanUp_ !== 'function') {
-    // See header: visual-only method, absent on a bare Workspace.
-    workspace.cleanUp_ = function () {};
-  }
-  Blockly.mainWorkspace = workspace;
   return workspace;
 }
 
 // JS source -> parseCode -> workspaceToCode: the app's full
 // editor-to-editor path. Never throws — parseCode's catch block can itself
-// throw (empty topBlocks_, js2blocks.js:1584), so failures are reported
+// throw (empty getTopBlocks(), js2blocks.js), so failures are reported
 // through the returned object instead.
 export function roundtrip(source) {
   const workspace = newHeadlessWorkspace();
@@ -83,8 +108,14 @@ export function roundtrip(source) {
 // a blockCount assertion catches.
 export function xmlToCode(xml) {
   const workspace = newHeadlessWorkspace();
-  const dom = Blockly.Xml.textToDom(xml);
-  Blockly.Xml.domToWorkspace(workspace, dom);
+  // v13 removed Xml.textToDom; DOMParser (jsdom) replaces it. Mirror the
+  // engine's own textToDom: text/xml first, text/html fallback.
+  let dom = new DOMParser().parseFromString(xml, 'text/xml').documentElement;
+  if (!dom || dom.getElementsByTagName('parsererror').length) {
+    dom = new DOMParser().parseFromString(xml, 'text/html').body.firstChild;
+  }
+  // Phase 2 (MIGRATION.md §5): domToWorkspace arg order swapped (xml, workspace)
+  Blockly.Xml.domToWorkspace(dom, workspace);
   return {
     code: Blockly.JavaScript.workspaceToCode(workspace),
     blockCount: workspace.getTopBlocks(true).length,

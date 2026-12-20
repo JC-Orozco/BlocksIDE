@@ -20,16 +20,18 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Phase 1: CJS module.exports -> ESM default export (MIGRATION.md §4 step 7).
+// Phase 2 (MIGRATION.md §3): Remove Closure Library patterns (goog.provide/require)
+// and replace Blockly.Blocks.<cat>.HUE with local constants (v13 doesn't expose HUE).
 export default function(Blockly){
-          var goog = Blockly.goog;
-          //Blockly.Blocks={};
-
-//'use strict';
-
-goog.provide('Blockly.Blocks.mm');
-
-goog.require('Blockly.Blocks');
+          // Local HUE constants (fork had Blockly.Blocks.<cat>.HUE, v13 doesn't)
+          const MATH_HUE = 230;
+          const LOGIC_HUE = 210;
+          const LOOPS_HUE = 120;
+          const LISTS_HUE = 260;
+          const PROCEDURES_HUE = 290;
+          const VARIABLES_HUE = 330;
+          const TEXTS_HUE = 160;
+          const COLOUR_HUE = 20;
 
 // TODO: JCOA Add drop down list with operator options
 Blockly.Blocks['bi_comment'] = {
@@ -93,7 +95,7 @@ Blockly.Blocks['bi_math_arithmetic'] = {
          [Blockly.Msg.MATH_DIVISION_SYMBOL, 'DIVIDE'],
          [Blockly.Msg.MATH_POWER_SYMBOL, 'POWER']];
     this.setHelpUrl(Blockly.Msg.MATH_ARITHMETIC_HELPURL);
-    this.setColour(Blockly.Blocks.math.HUE);
+    this.setColour(MATH_HUE);
     this.setOutput(true, 'Number');
     this.appendValueInput('A')
         .setCheck(null); // .setCheck('Number');
@@ -139,7 +141,7 @@ Blockly.Blocks['bi_logic_compare'] = {
           ['\u2265', 'GTE']
         ];
     this.setHelpUrl(Blockly.Msg.LOGIC_COMPARE_HELPURL);
-    this.setColour(Blockly.Blocks.logic.HUE);
+    this.setColour(LOGIC_HUE);
     this.setOutput(true, 'Boolean');
     this.appendValueInput('A');
     this.appendValueInput('B')
@@ -202,7 +204,7 @@ Blockly.Blocks['bi_logic_operation'] = {
         [[Blockly.Msg.LOGIC_OPERATION_AND, 'AND'],
          [Blockly.Msg.LOGIC_OPERATION_OR, 'OR']];
     this.setHelpUrl(Blockly.Msg.LOGIC_OPERATION_HELPURL);
-    this.setColour(Blockly.Blocks.logic.HUE);
+    this.setColour(LOGIC_HUE);
     this.setOutput(true, 'Boolean');
     this.appendValueInput('A');
         //.setCheck('Boolean');
@@ -703,7 +705,14 @@ Blockly.Blocks['bi_call_editable_return'] = {
 Blockly.Blocks['bi_function_return'] = {
   init: function() {
     this.appendDummyInput()
-        .appendField(new Blockly.FieldDropdown([['function', 'function'], ['generator', 'function*']]), 'function_type')
+        // Phase 2 (MIGRATION.md §5): FieldDropdown options are [display, value]
+        // pairs — the value (2nd element) is what the generator concatenates
+        // verbatim (function_type + name + '(') and what js2blocks writes. The
+        // fork never validated these; v13's FieldDropdown rejects a value not
+        // present in the options and falls back to the first, dropping the
+        // trailing space ("function b" -> "functionb"). The original values
+        // ('function'/'function*') lacked the space; these restore it.
+        .appendField(new Blockly.FieldDropdown([['function', 'function '], ['generator', 'function* ']]), 'function_type')
         .appendField(new Blockly.FieldTextInput(''), 'name')
         .appendField('(')
         .appendField(new Blockly.FieldTextInput('arg1, arg2, etc'), 'args')
