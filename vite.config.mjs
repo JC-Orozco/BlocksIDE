@@ -25,6 +25,14 @@ export default defineConfig({
     // Keeping 'module' preserves modern ESM-first resolution (e.g.
     // react-split-pane); only the dead legacy fields go away.
     mainFields: ['browser', 'module', 'main'],
+    // Phase 2 browser QA: blockly's package exports route "import" to
+    // blockly.mjs, which re-exports ONLY a curated list from the live UMD
+    // namespace — destructuring it detaches from the object v13 internals use
+    // (svgResize crashes on the missing workspace registry; {...core} copies
+    // lack class values for `extends`). Force the CJS entrypoints so every
+    // importer shares the single mutable Blockly namespace object, in dev and
+    // build alike.
+    conditions: ['require', 'import', 'default'],
   },
   test: {
     environment: 'jsdom',

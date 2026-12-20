@@ -18,6 +18,15 @@
 // - AddSub machinery installed via ./lib/addsub.js
 // - No addSelect patch (v13 handles flyout rendering correctly)
 
+// Assemble the classic mutable Blockly namespace.
+//
+// Phase-2 browser QA: with plain ESM imports, Vite resolves blockly/core to
+// blockly.mjs, which re-exports only a curated list from the live UMD
+// namespace; `{...core}` copies or globalThis.Blockly (which v13 pre-seeds as
+// just {Msg}) detach from the object v13 internals use — svgResize then
+// crashes ("undefined.options") and class extends fail (missing FieldImage).
+// vite.config.mjs sets resolve.conditions=['require',...] so these imports get
+// the CJS entrypoints whose module.exports IS the single mutable namespace.
 import * as core from 'blockly/core';
 import 'blockly/blocks';
 import { javascriptGenerator } from 'blockly/javascript';
@@ -28,18 +37,7 @@ import biBlocks from './lib/bi_blockly/blocks/bi_blockly.js';
 import biBlocksJS from './lib/bi_blockly/generators/javascript/bi_blockly.js';
 import { installForkBlocks } from './lib/fork-blocks.js';
 
-// Assemble the classic mutable Blockly namespace.
-// Vitest/Node resolve blockly/core -> core-node.js (CJS): namespace has `default`.
-// Vite browser build resolves -> blockly.mjs (ESM): named exports, no default.
-//
-// In BOTH cases the facade must BE the engine's live object: v13 internals
-// reach back through globalThis.Blockly (e.g. svgResize() falls back to
-// getMainWorkspace(), whose workspace registry lives on the real namespace),
-// so a detached {...core} copy crashes in the browser with
-// "Cannot read properties of undefined (reading 'options')". Reuse/seed
-// globalThis.Blockly instead of copying; blockly/blocks and blockly/msg/en
-// register on the same object.
-const Blockly = globalThis.Blockly || (globalThis.Blockly = { ...core });
+const Blockly = core.default || { ...core };
 
 // Set up Blockly.JavaScript from the javascript generator
 Blockly.JavaScript = javascriptGenerator;
