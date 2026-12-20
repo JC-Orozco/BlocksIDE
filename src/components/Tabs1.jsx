@@ -13,8 +13,7 @@ class Tabs1 extends Component {
     this.state = { tabIndex: 0 };
   }
   handleSelect(index, last) {
-    console.log('Selected tab: ' + index + ', Last tab: ' + last);
-    //tabs1_this.setState({ tabIndex: index });
+    // Debug noise removed (Phase 3; MIGRATION.md §4 step 6 leftovers).
     this.setState({ tabIndex: index });
   }
   componentDidMount() {
