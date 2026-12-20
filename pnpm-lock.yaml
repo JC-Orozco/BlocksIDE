@@ -9,14 +9,8 @@ importers:
   .:
     dependencies:
       acorn:
-        specifier: ^5.0.3
-        version: 5.7.4
-      acorn-dynamic-import:
-        specifier: ^2.0.2
-        version: 2.0.2
-      acorn-jsx-walk:
-        specifier: ^1.0.1
-        version: 1.0.1
+        specifier: ^8.19.2
+        version: 8.19.2
       blockly:
         specifier: ^13.0.0
         version: 13.5.1(jsdom@31.3.0)
@@ -225,28 +219,8 @@ packages:
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
 
-  acorn-dynamic-import@2.0.2:
-    resolution: {integrity: sha512-GKp5tQ8h0KMPWIYGRHHXI1s5tUpZixZ3IHF2jAu42wSCf6In/G873s6/y4DdKdhWvzhu1T6mE1JgvnhAKqyYYQ==}
-    deprecated: This is probably built in to whatever tool you're using. If you still need it... idk
-
-  acorn-jsx-walk@1.0.1:
-    resolution: {integrity: sha512-sOA38gmqiuGub2z1YkrgguUvb/GYD6E4nqIClinXR7TSJkySD7sLZa/dWpvJ3SFSGXVkOFJrn54qlBTe54aJUg==}
-
-  acorn-jsx@2.0.1:
-    resolution: {integrity: sha512-rbNtu2WkMJAZNnw2rh35whZO2e2N8Q1Dp4PBf/pKJAals6uFbPvVgVcKZ8poUnrkF50thOea1ApmF8W56apnwA==}
-
-  acorn@2.7.0:
-    resolution: {integrity: sha512-pXK8ez/pVjqFdAgBkF1YPVRacuLQ9EXBKaKWaeh58WNfMkCmZhOZzu+NtKSPD5PHmCCHheQ5cD29qM1K4QTxIg==}
-    engines: {node: '>=0.4.0'}
-    hasBin: true
-
-  acorn@4.0.13:
-    resolution: {integrity: sha512-fu2ygVGuMmlzG8ZeRJ0bvR41nsAkxxhbyk8bZ1SS521Z7vmgJFTQQlfz/Mp/nJexGBz+v8sC9bM6+lNgskt4Ug==}
-    engines: {node: '>=0.4.0'}
-    hasBin: true
-
-  acorn@5.7.4:
-    resolution: {integrity: sha512-1D++VG7BhrtvQpNbBzovKNc1FLGGEE/oGe7b9xJm/RFHMBeUaUGpluV9RLjZa47YFdPcDAenEYuq9pQPcMdLJg==}
+  acorn@8.19.2:
+    resolution: {integrity: sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==}
     engines: {node: '>=0.4.0'}
     hasBin: true
 
@@ -774,23 +748,7 @@ snapshots:
 
   '@vitest/spy@5.1.2': {}
 
-  acorn-dynamic-import@2.0.2:
-    dependencies:
-      acorn: 4.0.13
-
-  acorn-jsx-walk@1.0.1:
-    dependencies:
-      acorn-jsx: 2.0.1
-
-  acorn-jsx@2.0.1:
-    dependencies:
-      acorn: 2.7.0
-
-  acorn@2.7.0: {}
-
-  acorn@4.0.13: {}
-
-  acorn@5.7.4: {}
+  acorn@8.19.2: {}
 
   assertion-error@2.0.1: {}
 

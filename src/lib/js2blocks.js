@@ -23,9 +23,11 @@
 // Uses code from walk.js script of acorn.js javascript code parser under MIT license
 // https://github.com/ternjs/acorn
 
-//require('acorn')
-//import acorn from 'acorn'
-import acorn from 'acorn-dynamic-import';
+// Phase 3 (MIGRATION.md §6.1): acorn 5 + acorn-dynamic-import -> plain acorn 8.
+// `import(...)` is native ES2020 syntax; ecmaVersion 'latest' is set on the
+// parse options in parseCode() below, so the old dynamic-import plugin wrapper
+// and its transitive acorn@4 dependency are gone.
+import * as acorn from 'acorn';
 //import walk, { base } from 'acorn-jsx-walk';
 //import walk from 'acorn/dist/walk.js'
 
@@ -1561,11 +1563,32 @@ export function parseCode(code){
     //console1.value = '';
     window._BIDE.b2c_error = false
     options = {
+      // Phase 3 (MIGRATION.md §6.1): keep sourceType 'module' — fixtures use
+      // import/export declarations. Duplicate top-level function/class names
+      // were silently accepted by acorn 5's scope checker but are a real ES
+      // module error in acorn 8; the app evaluates generated code with eval()
+      // (script semantics), so replicate that declaration-binding rule here:
+      // inModule forces functions to be treated as var-like at the top level,
+      // while module syntax stays allowed. ecmaVersion 'latest' adds modern
+      // syntax (top-level await, ...) and allowAwaitOutsideFunction mirrors
+      // what plain eval accepts.
       sourceType: 'module',
+      ecmaVersion: 'latest',
+      allowAwaitOutsideFunction: true,
       locations: true,
       onComment: comments
     };
-    ast1 = acorn.parse(code, options);
+    // Eval-compatible duplicate declarations (see comment above): acorn 8's
+    // module scope-checker treats top-level function declarations as lexical
+    // when inModule is set, so patch treatFunctionsAsVarInScope to include the
+    // top scope while parsing — script/eval semantics with module syntax.
+    const parser = new acorn.Parser(options, code);
+    const topFlag = 1 /* SCOPE_TOP */;
+    const origTreat = parser.treatFunctionsAsVarInScope.bind(parser);
+    parser.treatFunctionsAsVarInScope = function (scope) {
+      return origTreat(scope) || !!(scope.flags & topFlag);
+    };
+    ast1 = parser.parse();
     if(debug) console.log(comments)
     xml1 = walk1(ast1, comments, block_loc);
     //console.log(xml1);
