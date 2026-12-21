@@ -37,6 +37,9 @@ import biBlocks from './lib/bi_blockly/blocks/bi_blockly.js';
 import biBlocksJS from './lib/bi_blockly/generators/javascript/bi_blockly.js';
 import { installForkBlocks } from './lib/fork-blocks.js';
 
+// With the require-first resolve conditions this is always the UMD module
+// export; the {...core} fallback stays only as a safety net if resolution ever
+// regresses to blockly.mjs.
 const Blockly = core.default || { ...core };
 
 // Set up Blockly.JavaScript from the javascript generator
