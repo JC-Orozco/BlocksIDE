@@ -1,0 +1,87 @@
+# Changelog
+
+All notable changes to BlocksIDE are documented in this file.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
+project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+See [MIGRATION.md](MIGRATION.md) for the full modernization assessment and rationale.
+
+BlocksIDE was created by Juan Carlos Orozco (Apache 2.0). The v0.4.0 migration
+(Phases 0–4, December 2026) was executed with AI assistance; design direction,
+review, browser QA and all decisions remained human-led.
+
+## [Unreleased]
+
+## [0.4.0] - 2026-12-21
+The Blockly v13 port plus library and repo modernization (MIGRATION.md Phases 2–4),
+developed on branches `phase-2-blockly13`, `phase-3-libraries` and `phase-4-hygiene`.
+
+### Changed
+- **Blockly**: replaced the patched `node-blockly` fork (2017-era bundle) with the
+  official `blockly@^13.5.1`. Compatibility is preserved byte-for-byte against
+  golden-output tests through four new layers: `src/lib/addsub.js` (the fork's
+  AddSub dynamic-input machinery), `src/lib/fork-blocks.js` + `src/lib/fork-msgs.js`
+  (the fork-only lists/maps block families and their i18n), and
+  `src/lib/generator-compat.js` (fork-parity comment emission, blank-line handling
+  and parenthesization in the JavaScript generator).
+- **Editors**: CodeMirror 5 → 6 via `@uiw/react-codemirror`; the legacy imperative
+  `window._BIDE.editor1/2.setValue()` surface is kept behind small CM6 view adapters.
+- **Parser**: acorn 5 → 8; `ecmaVersion: 'latest'` enables modern syntax
+  (top-level await, private fields, optional chaining at parse level). Duplicate
+  top-level function declarations keep working through an eval-semantics parser
+  subclass (they were silently accepted by acorn 5 but are real ES-module errors now).
+- **Dependencies**: `file-saver` ^2, `react-tabs` ^6 (removes the React-18
+  `componentWillReceiveProps` warning).
+- **Pages hosting**: site is deployed from CI build artifacts instead of the
+  committed folder; layout CSS retargeted to CodeMirror 6 (`.cm-theme`/`.cm-editor`).
+
+### Fixed
+- Chrome toolbox drag regression inherited from the v13 swap: the injected facade
+  must be the live engine namespace (`vite.config.mjs` forces blockly's CJS
+  entrypoints); previously detached copies broke `svgResize` and field classes.
+- `svgResize` now receives the workspace argument required by v13.
+- JS editor caret jumped to end-of-document when typing mid-code.
+- Known pre-existing bug characterized (not fixed): a file-final trailing comment
+  emits at an engine-dependent position because walk1 assigns numeric block ids —
+  see the note in `test/golden.test.js` for the follow-up plan.
+
+### Removed
+- Committed `build/` output (now `.gitignore`d; Pages deploys via Actions artifact).
+- `snapsvg`, its eve/snapsvg pnpm patches, the `snap-global` shim and the webpack
+  `imports-loader` hack (modern Blockly no longer bundles Snap.svg).
+- `acorn-dynamic-import` and `acorn-jsx-walk` (native dynamic import since ES2020;
+  the walker was already an inlined copy).
+- Remaining `console.log` debug noise in Header/Tabs components.
+
+### Added
+- Test seatbelts: `test/golden.test.js` (17 round-trip snapshots captured on the
+  old stack *before* any Blockly change), `test/generators.test.js` (22 per-family
+  generator cases pinning quirks), `test/modern-syntax.test.js` (acorn 8 behavior
+  characterization). Golden suite runs in CI so snapshot drift fails builds.
+- GitHub Actions: PR/branch CI (`install --frozen-lockfile` → `vitest run` → build),
+  Pages deploy workflow, Dependabot (npm + actions, monthly).
+- `PHASE2_PORTING_PLAN.md`: the Phase-2 execution plan kept as an implementation record.
+
+## [0.3.x] - 2026-12-19 (toolchain groundwork, MIGRATION.md Phases 0–1)
+Landed on branch `modernization_2026` (tagged base: `v0.3.23-known-good`) before the
+0.4.0 line; version number unchanged at the time — grouped here for history.
+
+### Fixed
+- Dragging blocks out of the toolbox flyout in Chromium (#24), root-caused and
+  credited to Han Ming (merged earlier, 2026-12-16); README retired the
+  Firefox-only warning accordingly.
+- Debug console noise and manifest icon corrected in the then-committed bundle.
+
+### Changed
+- Toolchain: Create React App (webpack 2) → Vite 8; React 15-era API usage → React 18
+  (`createRoot`, renamed unsafe lifecycles); Jest → Vitest.
+- Editors moved from `react-codemirror` to `react-codemirror2` (intermediate step,
+  superseded by CodeMirror 6 in 0.4.0).
+
+### Added
+- pnpm lockfile (pnpm 11) as package manager of record; Node 26 dev-server fix
+  (lazy-`require` spdy in webpack-dev-server during the transition).
+- Test doubles for jsdom (`src/setupTests.jsx`) and a smoke mount test.
+
+[Unreleased]: https://github.com/JC-Orozco/BlocksIDE/compare/master...HEAD
+[0.4.0]: https://github.com/JC-Orozco/BlocksIDE/releases/tag/v0.4.0
+[0.3.x]: https://github.com/JC-Orozco/BlocksIDE/releases/tag/v0.3.23-known-good
