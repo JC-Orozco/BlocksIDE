@@ -164,11 +164,6 @@ export function installGeneratorCompat(Blockly) {
   // empirically that it breaks 11 other fixtures.
   gen.blockToCode = function (block, skipNext) {
     if (!block) return '';
-    // Fork parity for disabled blocks only: the fork's headless bundle
-    // unwrapped a disabled block's next chain (`return this.blockToCode(
-    // a.getNextBlock(), b, c)`); v13's isEnabled() check subsumes
-    // getInheritedDisabled(). NOTE: do NOT extend this to commented-but-
-    // enabled blocks — verified empirically that it breaks 11 fixtures.
     if (!block.isEnabled()) {
       const next = block.getNextBlock();
       return this.blockToCode(next, skipNext);

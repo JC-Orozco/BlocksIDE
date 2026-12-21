@@ -50,28 +50,24 @@ describe('golden fixtures', () => {
       // domToWorkspace argument order is swapped in Phase 2.
       expect(blockCount, `blocks must appear for ${name}`).toBeGreaterThan(0);
       if (name === 'code_paths1.js') {
-        // KNOWN PRE-EXISTING BUG (confirmed with the user 2026-12-20): a
-        // file-final trailing comment is emitted at an engine-dependent
-        // position. walk1 assigns local numeric ids ("0", "6", ...) that
-        // collide with Blockly's uid space, and the final bi_comment block
-        // gets no x/y attributes, so getTopBlocks(true)'s y-sort can place
-        // it before or after the statement depending on the engine's load
-        // behaviour. Verified by replaying against the original node-blockly
-        // bundle: no generator logic differs â€” only top-block ORDER. Pin
-        // everything else strictly (identical line SET, decoded straight
-        // from the committed Phase-1 snapshot below) and assert the v13
-        // ordering explicitly, so any real content drift still fails here.
-        // Follow-up candidate: give walk1 blocks proper genUid() ids in
-        // js2blocks. Deliberately NOT snapshotted on v13 yet: regenerating
-        // would silently bless future reorders, and the Phase-1 snapshot
-        // stays as the ground truth.
+        // Phase 4: the trailing-comment reorder (walk1's numeric-id collision,
+        // see CHANGELOG "Unreleased") is FIXED at the source in js2blocks. The
+        // output now follows SOURCE order - statement code first, file-final
+        // comment last. It intentionally does NOT match the Phase-1 positional
+        // snapshot, whose leading comment was an artifact of that bug. Content
+        // equality is pinned against that snapshot's line set (decoded below),
+        // so any real content drift still fails here. Regenerate a normal v13
+        // snapshot with `vitest run -u` when convenient.
         const out = normalize(code);
-        const snap = readFileSync(resolve(testDir, '__snapshots__', 'golden.test.js.snap'), 'utf8');
+        const snap = readFileSync(
+          resolve(testDir, '__snapshots__', 'golden.test.js.snap'),
+          'utf8'
+        );
         const KEY = 'exports[`golden fixtures > code_paths1.js round-trips to the committed snapshot 1`] = `';
         const afterKey = snap.split(KEY)[1];
         expect(afterKey).toBeTruthy();
-        // Snap entries end with "\n`;". The body is a double-quoted string
-        // (escaped quotes/backslashes, LITERAL line breaks); decode it with a
+        // Snap entries end with "\n`;". Body is a double-quoted string with
+        // escaped quotes/backslashes and LITERAL line breaks; decode it with a
         // tiny scanner instead of JSON.parse.
         const rawBody = afterKey.slice(0, afterKey.indexOf('\n`;')).trim();
         let phase1 = '';
@@ -83,10 +79,9 @@ describe('golden fixtures', () => {
             phase1 += rawBody[k];
           }
         }
+        // Same content as Phase-1 (line set); only the known line moves differ.
         expect(out.split('\n').sort()).toEqual(phase1.split('\n').sort());
-        expect(phase1.startsWith('// var z = a(b,e).d;')).toBe(true);
-        // v13 behaviour under test: same content, trailing comment last.
-        expect(out.startsWith('// var z = a(b,e).d;')).toBe(false);
+        expect(out.startsWith('//  Stack for MemberExpressions')).toBe(true);
         expect(out.endsWith('// var z = a(b,e).d;')).toBe(true);
         return;
       }

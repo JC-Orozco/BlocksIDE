@@ -11,6 +11,19 @@ review, browser QA and all decisions remained human-led.
 
 ## [Unreleased]
 
+### Fixed
+- Code -> blocks no longer scrambles top-level statements/comments. Root cause:
+  walk1 assigned its own numeric ids ("0", "1", ...) while Blockly generates
+  unique uids; the two id spaces collide in Blockly's process-wide block
+  registry, so on every re-parse blocks were silently re-uided, <comment>
+  elements landed on foreign blocks, and layout stamps went to the wrong XML
+  children (a trailing file-final comment could sort ahead of the first
+  statement). js2blocks now uses Blockly's own genUid() for every block, tags
+  only untagged top-level elements with a monotonic y slot, and gives the
+  trailing bi_comment block an explicit position below all statements. Fixes
+  the code_paths1 golden drift at its source (the old numeric-id scheme also
+  explains MIGRATION.md §3.1's saved-XML id concerns).
+
 ## [0.4.0] - 2026-12-21
 The Blockly v13 port plus library and repo modernization (MIGRATION.md Phases 2–4),
 developed on branches `phase-2-blockly13`, `phase-3-libraries` and `phase-4-hygiene`.

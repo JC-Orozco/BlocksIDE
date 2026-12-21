@@ -1,5 +1,8 @@
 Juan Carlos Orozco TODO list:
 
+- On comments, round trip (code -> blocks -> code) adds a space
+- Guide document to merge Migration into master
+
 Layout:
 Fix layout to avoid overflowing the full page.
 Add scrollbar to console1 pane
