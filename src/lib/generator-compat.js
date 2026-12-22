@@ -88,19 +88,24 @@ export function installGeneratorCompat(Blockly) {
   // nested value comment as `prefixLines(nested, '// ')` (no trailing newline);
   // both are reproduced below (with the fork's prefixLines) so comment
   // separators are byte-identical.
-  // Phase 4 fix: emit block comments exactly as the source wrote them. The fork
-  // always prefixed comment lines with "// ", so a line-comment body that began
-  // with whitespace (acorn's raw value of `//x`-style text, e.g. " hello") came
-  // back as "//  hello" - one extra space on every round trip, unbounded
-  // (out1 -> out2 keeps growing). Trimming leading whitespace restores the
-  // canonical `//text` form; the single prefix space makes it read as authored.
-  // Trailing whitespace is irrelevant downstream: normalize()/finish() strip it.
-  const trimCommentLead = (text) => (text ? text.replace(/^[ \t]+/, '') : text);
+  // NOTE on comment space: block-level text is NOT trimmed here on purpose —
+  // the round-trip space creep is fixed at its source in js2blocks' newNode()
+  // (where acorn's raw bodies get collected). Trimming only in the generator
+  // was not idempotent because the next parse re-collects the emitted body with
+  // a fresh leading space added back by walk1.
 
+  // v13's scrub_ verbatim, minus the `e = wrap(e, this.COMMENT_WRAP - 3)` step.
+  // NOTE: block-level comment text is NOT trimmed here on purpose (see CHANGELOG
+  // 0.4.0): walk1 prepends a space to every statement it collects into a block's
+  // comment group (" hello" for '// hello'), and that space is part of the body —
+  // the fork emitted "// " + raw body, and trimming only here was not idempotent
+  // because the NEXT round trip re-collects the emitted text with a fresh leading
+  // space each pass. The creep fix lives where the space is introduced: newNode()
+  // in js2blocks trims each collected comment line once at capture time.
   gen.scrub_ = function (block, code, skipNext = false) {
     let out = '';
     if (!block.outputConnection || !block.outputConnection.targetConnection) {
-      let text = trimCommentLead(block.getCommentText());
+      let text = block.getCommentText();
       // Fork behaviour: emit the comment verbatim (no word-wrap), then a newline.
       if (text) out += forkPrefixLines(text, '// ') + '\n';
       for (let i = 0; i < block.inputList.length; i++) {

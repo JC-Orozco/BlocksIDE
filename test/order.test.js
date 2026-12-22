@@ -69,6 +69,21 @@ describe('statement order through code -> blocks', () => {
     expect(window._BIDE.blockly_code).toBe(out1);
   });
 
+  it('nested comments stay stable across passes', () => {
+    // Loop/if/while bodies carry their inner block's comment through a second,
+    // third pass without change (user report: creep persisted inside loops).
+    const ws = newHeadlessWorkspace();
+    const src = 'for (var i = 0; i < 10; ++i) {\n  // inner comment\n  var a = i;\n}\n';
+    parseCode(src);
+    const out1 = window._BIDE.blockly_code;
+    expect(out1).toContain('  // inner comment');
+    parseCode(out1);
+    const out2 = window._BIDE.blockly_code;
+    expect(out2).toBe(out1);
+    parseCode(out2);
+    expect(window._BIDE.blockly_code).toBe(out1);
+  });
+
   it('code_paths1 keeps source order end-to-end', () => {
     // The fixture whose drift motivated the fix: the file-final comment is emitted
     // last, and no comment resurrects after the statement code.

@@ -13,10 +13,15 @@ review, browser QA and all decisions remained human-led.
 
 ### Fixed
 - Comment round trips are idempotent: `code -> blocks -> code` no longer adds a
-  space to comments on every pass (TODO item). The generator emitted `"// " + raw
-  comment body`, and acorn's body for `// hello` is `" hello"` — so each round
-  trip gained one leading space, unbounded. `scrub_` now trims leading whitespace
-  from comment bodies; `// hello world` stays exactly `// hello world`.
+  space to comments on every pass (TODO item; also for comments inside loop/if
+  bodies, which share the same path). Root cause: acorn hands walk1 the raw body
+  after "//" (" hello" for `// hello`), and the generator emitted "// " + stored
+  body — so each pass compounded one more leading space, unbounded. The fix trims
+  each collected comment line ONCE at capture time in js2blocks' newNode(), where
+  the space is introduced; trimming only in the generator was not idempotent
+  because the next parse re-collected the emitted text with a fresh space added
+  back by walk1. All fixture snapshots were regenerated deliberately after this
+  change (they had baked in the historical double spaces).
 - Code -> blocks no longer scrambles top-level statements/comments. Root cause:
   walk1 assigned its own numeric ids ("0", "1", ...) while Blockly generates
   unique uids; the two id spaces collide in Blockly's process-wide block

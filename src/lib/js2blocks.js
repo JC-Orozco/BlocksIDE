@@ -440,14 +440,23 @@ export function walk1(ast, comments, block_loc, options){
       let first = true
       let i = last_comment
       while(i<comments.length && comments[i].loc.start.line <= ast_node.loc.start.line){
+        // Phase 4 fix: acorn hands us the RAW body after "//" (e.g. " hello" for
+        // '// hello'). The generator prefixes "// ", so keeping the raw body made
+        // every round trip add one more leading space ("//  hello", "//   hello",
+        // ... unbounded — TODO item). Trim each collected line once here, at the
+        // single point where source text enters block data; emitting "// " + the
+        // already-trimmed stored text is then idempotent for top-level AND nested
+        // (loop/if body) comments alike. Trailing whitespace is stripped by
+        // finish()/normalize() downstream.
+        const cval = String(comments[i].value).replace(/^[ \t]+/gm, '')
         if(first){
           first = false
           comm1 = document.createElement("comment")
           comm1.setAttribute('pinned', 'false')
-          comm1.append(comments[i].value)
+          comm1.append(cval)
           block1.append(comm1)
         } else {
-          comm1.append('\n'+comments[i].value)
+          comm1.append('\n'+cval)
         }
         i += 1
       }
