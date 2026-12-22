@@ -12,6 +12,20 @@ review, browser QA and all decisions remained human-led.
 ## [Unreleased]
 
 ### Fixed
+- Adjacent top-level statements no longer swap order in the block canvas after
+  typing or pressing "SYNC: JS Editor <- JS Generated" (TODO item). The two var
+  blocks in e.g. `var i = 10` / `var b = 20` appeared reversed on screen even
+  though the generated code kept them in source order. Root cause: walk1 stamped
+  consecutive top-level blocks only 10px apart, but a rendered statement block is
+  ~40-50px tall, so in a live WorkspaceSvg they OVERLAP; Blockly's collision
+  re-layout then nudges same-x overlapping tops apart and can flip which one sorts
+  first, reversing their position order. The headless bare Workspace used by tests
+  applies x/y verbatim with no collision handling, so it never reproduced this —
+  every isolated parse/generate check showed correct order. Fix: the top-level y
+  stride was widened to 200px (`STMT_STRIDE`) so floating tops can never overlap.
+  Only the coordinate magnitude changes, never relative order, so workspaceToCode
+  output is byte-identical (all golden snapshots pass unchanged); pinned by a new
+  order.test.js case asserting non-overlapping, source-ordered top-block spacing.
 - Comment round trips are idempotent: `code -> blocks -> code` no longer adds a
   space to comments on every pass (TODO item; also for comments inside loop/if
   bodies, which share the same path). Root cause: acorn hands walk1 the raw body

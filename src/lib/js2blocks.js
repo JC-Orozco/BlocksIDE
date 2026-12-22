@@ -487,6 +487,11 @@ export function walk1(ast, comments, block_loc, options){
   // trailing comment blocks before later statements. A monotonic counter fixes
   // layout order to source order regardless of how many elements a handler adds.
   var stmtSeq = 0;
+  // Vertical stride between stamped top-level statements. Must exceed the height
+  // of any single block so adjacent floating blocks never overlap in a live
+  // WorkspaceSvg (overlap triggers Blockly collision re-layout that can swap two
+  // statements' position-sort order). See funcs.Statement for full rationale.
+  const STMT_STRIDE = 200;
 
   funcs.Statement = function(node, st, c) {
     if(debug) console.log("Statement");
@@ -506,7 +511,17 @@ export function walk1(ast, comments, block_loc, options){
       if (target && !target.getAttribute('y')) {
         stmtSeq += 1;
         target.setAttribute('x', '0');
-        target.setAttribute('y', (stmtSeq * 10).toString());
+        // Phase 4 follow-up (live SVG reorder): the old stride of 10px placed
+        // consecutive top-level blocks ~10px apart, but a rendered statement
+        // block is ~40-50px tall, so in a real WorkspaceSvg they OVERLAP. On
+        // load Blockly's collision handling / cleanUp() nudges overlapping same-x
+        // top blocks apart and can flip which one sorts first, so two adjacent
+        // statements (e.g. "var i = 10" then "var b = 20") appeared swapped in
+        // the canvas even though getTopBlocks(true) over our raw stamps was
+        // correct (headless bare Workspace applies x/y verbatim and never
+        // reproduces it). A stride larger than any single-block height keeps the
+        // vertical ordering unambiguous so position-sort matches source order.
+        target.setAttribute('y', (stmtSeq * STMT_STRIDE).toString());
       }
     } else {
       if(current_node.children.length > 0){
@@ -1603,7 +1618,7 @@ export function walk1(ast, comments, block_loc, options){
     if (current_node === root_node) {
       stmtSeq += 1;
       trail.setAttribute('x', '0');
-      trail.setAttribute('y', (stmtSeq * 10).toString());
+      trail.setAttribute('y', (stmtSeq * STMT_STRIDE).toString());
     }
     current_node.appendChild(trail)
   }

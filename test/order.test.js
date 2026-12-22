@@ -25,6 +25,30 @@ describe('statement order through code -> blocks', () => {
     expect(ys).toEqual([...ys].sort((x, y) => x - y));
   });
 
+  it('spaces top-level blocks so a live WorkspaceSvg cannot reorder them', () => {
+    // Regression for the "SYNC / typing swaps adjacent var statements" report.
+    // The bare headless Workspace applies x/y verbatim, so it never reproduced the
+    // browser symptom; the real cause was overlapping stamps (10px gap vs ~40-50px
+    // block height) letting Blockly's collision re-layout flip position-sort order.
+    // Pin the invariant instead: consecutive top-level statements must be spaced by
+    // more than any single block's rendered height (>100px), and in source order.
+    newHeadlessWorkspace();
+    parseCode('var i = 10\nvar b = 20\nfor( let index = 0; (index < 5); index++ ){\n  console1.log(index)\n}\n');
+    const ws = window.Blockly.getMainWorkspace();
+    const blocks = ws.getTopBlocks(true);
+    const names = blocks.map((b) => b.getFieldValue('var'));
+    // i first, then b, then the loop (no swap).
+    expect(names[0]).toBe('i');
+    expect(names[1]).toBe('b');
+    expect(blocks[2].type).toBe('bi_for');
+    const ys = blocks.map((b) => b.getRelativeToSurfaceXY().y);
+    for (let k = 1; k < ys.length; k++) {
+      // Gap exceeds the tallest plausible single statement block (~90px incl. an
+      // attached value input), so same-x tops can never overlap after load.
+      expect(ys[k] - ys[k - 1]).toBeGreaterThan(100);
+    }
+  });
+
   it('attaches each comment to the block it precedes', () => {
     const ws = newHeadlessWorkspace();
     parseCode('// first\nvar a = 1;\n// second\nvar b = 2;\n');
