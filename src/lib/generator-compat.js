@@ -88,10 +88,19 @@ export function installGeneratorCompat(Blockly) {
   // nested value comment as `prefixLines(nested, '// ')` (no trailing newline);
   // both are reproduced below (with the fork's prefixLines) so comment
   // separators are byte-identical.
+  // Phase 4 fix: emit block comments exactly as the source wrote them. The fork
+  // always prefixed comment lines with "// ", so a line-comment body that began
+  // with whitespace (acorn's raw value of `//x`-style text, e.g. " hello") came
+  // back as "//  hello" - one extra space on every round trip, unbounded
+  // (out1 -> out2 keeps growing). Trimming leading whitespace restores the
+  // canonical `//text` form; the single prefix space makes it read as authored.
+  // Trailing whitespace is irrelevant downstream: normalize()/finish() strip it.
+  const trimCommentLead = (text) => (text ? text.replace(/^[ \t]+/, '') : text);
+
   gen.scrub_ = function (block, code, skipNext = false) {
     let out = '';
     if (!block.outputConnection || !block.outputConnection.targetConnection) {
-      let text = block.getCommentText();
+      let text = trimCommentLead(block.getCommentText());
       // Fork behaviour: emit the comment verbatim (no word-wrap), then a newline.
       if (text) out += forkPrefixLines(text, '// ') + '\n';
       for (let i = 0; i < block.inputList.length; i++) {

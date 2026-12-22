@@ -55,6 +55,20 @@ describe('statement order through code -> blocks', () => {
     expect(tops(ws)).toEqual(['bi_var', 'bi_var', 'bi_comment']);
   });
 
+  it('round trip is idempotent (no space creep on comments)', () => {
+    // Regression for TODO "round trip adds a space": previously each
+    // code -> blocks -> code pass prefixed comment bodies with one more space.
+    const ws = newHeadlessWorkspace();
+    const src = '// hello world\nvar a = 1;\n';
+    parseCode(src);
+    const out1 = window._BIDE.blockly_code;
+    expect(out1).toContain('// hello world');
+    parseCode(out1);
+    expect(window._BIDE.blockly_code).toBe(out1);
+    parseCode(window._BIDE.blockly_code);
+    expect(window._BIDE.blockly_code).toBe(out1);
+  });
+
   it('code_paths1 keeps source order end-to-end', () => {
     // The fixture whose drift motivated the fix: the file-final comment is emitted
     // last, and no comment resurrects after the statement code.

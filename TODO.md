@@ -1,6 +1,8 @@
 Juan Carlos Orozco TODO list:
 
-- On comments, round trip (code -> blocks -> code) adds a space
+- ~~On comments, round trip (code -> blocks -> code) adds a space~~ — fixed in
+  phase-4-hygiene (scrub_ trims comment leading whitespace; idempotency pinned by
+  test/order.test.js).
 - Guide document to merge Migration into master
 
 Layout:

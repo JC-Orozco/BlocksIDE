@@ -1,7 +1,7 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`golden fixtures > code_arrays1.js round-trips to the committed snapshot 1`] = `
-"//         <block type="lists_create_with" id="]5+Ac*EH*~r#=Ml%mxS:">
+"// <block type="lists_create_with" id="]5+Ac*EH*~r#=Ml%mxS:">
 //           <mutation items="3"></mutation>
 //           <value name="items1">
 //             <block type="math_number" id="@+2YwbC)[Wg?6+_4Tojc">
@@ -23,7 +23,7 @@ var arr1 = [1, 2, 3]"
 `;
 
 exports[`golden fixtures > code_class1.js round-trips to the committed snapshot 1`] = `
-"//   <block type="mm_class" id="28Y_dnAdV}V_y}0(lqW)" x="-7" y="0">
+"// <block type="mm_class" id="28Y_dnAdV}V_y}0(lqW)" x="-7" y="0">
 //     <field name="NAME">Polygon</field>
 //     <statement name="chain">
 //       <block type="mm_named_function" id="O9poRst|DPaZlC_h_)1.">
@@ -144,7 +144,7 @@ class Polygon{
     this.height = height
     this.width = width
   }
-  //     this.height = 123;
+  // this.height = 123;
   get   area(){
       return this.calcArea()
     }
@@ -158,7 +158,7 @@ class Polygon2{
     this.height = height
     this.width = width
   }
-  //     this.height = 123;
+  // this.height = 123;
   static   get   area(){
         return "static"
       }
@@ -175,7 +175,7 @@ var Polygon3 = class {
     this.height = height
     this.width = width
   }
-  //     this.height = 123;
+  // this.height = 123;
   get   area(){
       return this.calcArea()
     }
@@ -259,7 +259,7 @@ function* idMaker(){
 `;
 
 exports[`golden fixtures > code_if1.js round-trips to the committed snapshot 1`] = `
-"//   <block type="controls_if" id="T}]LQHU4ggUmo/6eaUC4" x="43" y="-10">
+"// <block type="controls_if" id="T}]LQHU4ggUmo/6eaUC4" x="43" y="-10">
 //     <mutation else="1"></mutation>
 //     <value name="IF0">
 //       <block type="logic_compare" id="(zE~iShn}oW4-Dx=-,b{">
@@ -354,7 +354,7 @@ while (a < 3) {
 `;
 
 exports[`golden fixtures > code_maps1.js round-trips to the committed snapshot 1`] = `
-"//   <block type="mm_var" id="%Bb_L(O=eNWYzD8%g0xb" x="11" y="53">
+"// <block type="mm_var" id="%Bb_L(O=eNWYzD8%g0xb" x="11" y="53">
 //     <field name="var">map1</field>
 //     <value name="val">
 //       <block type="maps_create_with" id="vhOaheelPmUn3,T;.:]O">
@@ -393,7 +393,7 @@ exports[`golden fixtures > code_maps1.js round-trips to the committed snapshot 1
 //  On the generated code of this the map is including the 0 item as null, the generator should either ignore this 0 case of fix the index on the block mutator definition.
 var map1 = {'a': 1, 'b': "two"}
 
-//  This is not yet well handled
+// This is not yet well handled
 var map2 = {'a': a, 'b': b}"
 `;
 
@@ -439,9 +439,7 @@ j += 10"
 `;
 
 exports[`golden fixtures > code_paths1.js round-trips to the committed snapshot 1`] = `
-"// var z = a(b,e).d;
-
-//  Stack for MemberExpressions and CallExpressions? They use reverse order.
+"// Stack for MemberExpressions and CallExpressions? They use reverse order.
 //  MemberExpression node.property.name c Identifier
 //  MemberExpression node.property.name b Identifier
 //  Identifier node.name a
@@ -552,11 +550,13 @@ exports[`golden fixtures > code_paths1.js round-trips to the committed snapshot 
 //   </block>
 // var z = c.a().b() //.b
 var z = a(b.c, e)
-  .d"
+  .d
+
+// var z = a(b,e).d;"
 `;
 
 exports[`golden fixtures > code_switch1.js round-trips to the committed snapshot 1`] = `
-"//   <block type="mm_var" id="WcJiMkb8NN5U!4gU^1FQ" x="-44" y="1">
+"// <block type="mm_var" id="WcJiMkb8NN5U!4gU^1FQ" x="-44" y="1">
 //     <field name="var">var1</field>
 //     <value name="val">
 //       <block type="text" id="v5Dl3gxzN5D[0L#Txp/o">
@@ -660,7 +660,7 @@ default:   var2 = 3
 `;
 
 exports[`golden fixtures > code_try1.js round-trips to the committed snapshot 1`] = `
-"//   <block type="mm_try_catch" id="\`BY0Ob?a15.(oq)?a-^7" x="-7" y="0">
+"// <block type="mm_try_catch" id="\`BY0Ob?a15.(oq)?a-^7" x="-7" y="0">
 //     <field name="parameter">e</field>
 //     <statement name="try">
 //       <block type="mm_var" id="pX0L_ywO98GQ1}86w;dD">
@@ -733,7 +733,7 @@ c = d"
 `;
 
 exports[`golden fixtures > code1_e.js round-trips to the committed snapshot 1`] = `
-"//   <block type="controls_if" id="T}]LQHU4ggUmo/6eaUC4" x="43" y="-10">
+"// <block type="controls_if" id="T}]LQHU4ggUmo/6eaUC4" x="43" y="-10">
 //     <mutation else="1"></mutation>
 //     <value name="IF0">
 //       <block type="logic_compare" id="(zE~iShn}oW4-Dx=-,b{">
@@ -789,7 +789,7 @@ if (a == 1) {
   console.log("a!=1")
 }
 
-//  Stack for MemberExpressions and CallExpressions? They use reverse order.
+// Stack for MemberExpressions and CallExpressions? They use reverse order.
 //  MemberExpression node.property.name c Identifier
 //  MemberExpression node.property.name b Identifier
 //  Identifier node.name a
@@ -813,7 +813,7 @@ if (a == 1) {
 //   </block>
 var x = a.b.c
 
-//  MemberExpression node.property.name g Identifier
+// MemberExpression node.property.name g Identifier
 //  CallExpression node.callee MemberExpression node.arguments Array[0]
 //  MemberExpression node.property.name f Identifier
 //  CallExpression node.callee Identifier node.callee.name d node.arguments Array[0]
@@ -842,7 +842,7 @@ var y = d()
   .f()
   .g
 
-//  MemberExpression node.property.name d Identifier
+// MemberExpression node.property.name d Identifier
 //  CallExpression node.callee Identifier a
 //    node.arguments[0] MemberExpression node.arguments[0].property.name c
 //  Identifier name a
@@ -929,7 +929,7 @@ class Polygon{
     this.height = height
     this.width = width
   }
-  //     this.height = 123;
+  // this.height = 123;
   get   area(){
       return this.calcArea()
     }
@@ -940,7 +940,7 @@ class Polygon{
 `;
 
 exports[`golden fixtures: test/fix/ > fix2.js round-trips to the committed snapshot 1`] = `
-"//  x = 2
+"// x = 2
 var x = (function b(){
   return [1, 2, 3]
 }
