@@ -8,9 +8,11 @@ for( let index = 0; (index < 5); index++ ){
   console1.log(index)
 }
 
-- Guide document to merge Migration into master
+- Guide document to merge Migration into master — done: see [MERGE_GUIDE.md](MERGE_GUIDE.md).
+  (Key manual gates it captures: set Pages source = "GitHub Actions" and reconcile the
+  vite `base` asset path before pushing, since Phase 4 stopped committing build/.)
 
-
+- Step by step to push all to github
 
 Layout:
 Fix layout to avoid overflowing the full page.
