@@ -89,31 +89,51 @@ vi.mock('./blockly', () => {
   };
 });
 
-// 2) Editor1/Editor2 mount react-codemirror2 (UnControlled). CodeMirror 5
-//    measures text via IE-era APIs jsdom doesn't implement, so the third-party
-//    editor is stubbed. The app captures the editor through the
-//    `editorDidMount(editor)` callback (react-codemirror2 has no
-//    getCodeMirror()), so the stub invokes it with a small fake instance
-//    surface (setValue/getValue/...). MIGRATION.md §4 steps 8-9.
-vi.mock('react-codemirror2', async () => {
+// 2) Editor1/Editor2 mount @uiw/react-codemirror (Phase 3; CodeMirror 6).
+//    CodeMirror measures text via APIs jsdom doesn't implement, so the
+//    third-party editor is stubbed. The components capture the CM6 view through
+//    onCreateEditor and expose the legacy window._BIDE.editorN.setValue() shape
+//    via small adapters, so the stub provides a fake view with dispatch/focus.
+//    MIGRATION.md §4 steps 8-9, §6.1 item 2.
+vi.mock('@uiw/react-codemirror', async () => {
   const reactModule = await import('react');
   const React = reactModule.default || reactModule;
+  function makeFakeView(initialValue) {
+    let docText = initialValue == null ? '' : String(initialValue);
+    return {
+      state: {
+        get doc() {
+          return { length: docText.length, toString: () => docText };
+        },
+      },
+      dispatch({ changes }) {
+        if (changes && typeof changes.insert === 'string' && changes.from === 0) {
+          docText = changes.insert;
+        }
+      },
+      focus() {},
+    };
+  }
   function CodeMirrorStub(props) {
+    const viewRef = React.useRef(null);
     React.useEffect(() => {
-      if (props.editorDidMount) {
-        props.editorDidMount({
-          getValue: () => (props && props.value) || '',
-          setValue: () => {},
-          on: () => {},
-          off: () => {},
-          refresh: () => {},
-          focus: () => {},
-          getScrollInfo: () => ({ left: 0, top: 0 }),
-          setSize: () => {},
+      viewRef.current = makeFakeView(props.value);
+      if (props.onCreateEditor) props.onCreateEditor(viewRef.current, {});
+    }, []);
+    // Controlled updates: setValue()/value changes flow into the fake doc so
+    // tests asserting generated code see current content.
+    React.useEffect(() => {
+      if (viewRef.current) {
+        viewRef.current.dispatch({
+          changes: {
+            from: 0,
+            to: viewRef.current.state.doc.length,
+            insert: props.value == null ? '' : String(props.value),
+          },
         });
       }
-    }, []);
+    }, [props.value]);
     return React.createElement('div', { className: 'CodeMirror-stub' });
   }
-  return { UnControlled: CodeMirrorStub, Controlled: CodeMirrorStub };
+  return { default: CodeMirrorStub };
 });

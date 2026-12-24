@@ -16,19 +16,16 @@ class Header extends Component {
   //  componentWillMount(){    
   //  }
   save() {
-    console.log("Save JS Editor")
+    // Debug console noise removed (Phase 3 pass over §4 step 6 leftovers).
     var blob = new Blob([window._BIDE.code], {
         type : 'text/plain'
       });
-    console.log(saveAs)
     saveAs(blob, 'script1.js');
   }
   saveGen() {
-    console.log("Save Generated JS")
     var blob = new Blob([window._BIDE.blockly_code], {
         type : 'text/plain'
       });
-    console.log(saveAs)
     saveAs(blob, 'script1.js');
   }
   open() {
@@ -38,7 +35,6 @@ class Header extends Component {
   }
   openjs(event) {
     var input = event.target;
-    console.log("open "+input.files[0]);
     var reader = new FileReader();
     reader.onload = function(){
       window._BIDE.code = reader.result
