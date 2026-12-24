@@ -10,6 +10,8 @@ Git repositories for BlocksIDE are available at
  
 Try me:
 https://jc-orozco.github.io/BlocksIDE/build/index.html
+Works on Chrome, Firefox and Safari. (The June 2026 Chromium toolbox-drag issue #24 was
+fixed in December 2026 — thanks to Han Ming for the diagnosis and fix!)
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.

@@ -20,7 +20,8 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-module.exports = function(Blockly){
+// Phase 1: CJS module.exports -> ESM default export (MIGRATION.md §4 step 7).
+export default function(Blockly){
 
 Blockly.JavaScript['bi_comment'] = function(block) {
   // TODO: Assemble JavaScript into code variable.
