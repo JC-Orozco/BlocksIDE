@@ -1,2 +1,6 @@
 bower_components
 node_modules
+
+# Phase 4 (MIGRATION.md §7.1): build output is no longer committed; the site
+# is deployed from CI artifacts by .github/workflows/pages.yml.
+build/

@@ -49,47 +49,15 @@ describe('golden fixtures', () => {
       // MIGRATION Â§7.2: blocks must actually appear â€” fails if the
       // domToWorkspace argument order is swapped in Phase 2.
       expect(blockCount, `blocks must appear for ${name}`).toBeGreaterThan(0);
-      if (name === 'code_paths1.js') {
-        // KNOWN PRE-EXISTING BUG (confirmed with the user 2026-12-20): a
-        // file-final trailing comment is emitted at an engine-dependent
-        // position. walk1 assigns local numeric ids ("0", "6", ...) that
-        // collide with Blockly's uid space, and the final bi_comment block
-        // gets no x/y attributes, so getTopBlocks(true)'s y-sort can place
-        // it before or after the statement depending on the engine's load
-        // behaviour. Verified by replaying against the original node-blockly
-        // bundle: no generator logic differs â€” only top-block ORDER. Pin
-        // everything else strictly (identical line SET, decoded straight
-        // from the committed Phase-1 snapshot below) and assert the v13
-        // ordering explicitly, so any real content drift still fails here.
-        // Follow-up candidate: give walk1 blocks proper genUid() ids in
-        // js2blocks. Deliberately NOT snapshotted on v13 yet: regenerating
-        // would silently bless future reorders, and the Phase-1 snapshot
-        // stays as the ground truth.
-        const out = normalize(code);
-        const snap = readFileSync(resolve(testDir, '__snapshots__', 'golden.test.js.snap'), 'utf8');
-        const KEY = 'exports[`golden fixtures > code_paths1.js round-trips to the committed snapshot 1`] = `';
-        const afterKey = snap.split(KEY)[1];
-        expect(afterKey).toBeTruthy();
-        // Snap entries end with "\n`;". The body is a double-quoted string
-        // (escaped quotes/backslashes, LITERAL line breaks); decode it with a
-        // tiny scanner instead of JSON.parse.
-        const rawBody = afterKey.slice(0, afterKey.indexOf('\n`;')).trim();
-        let phase1 = '';
-        for (let k = 1; k < rawBody.length - 1; k++) {
-          if (rawBody[k] === '\\') {
-            const nxt = rawBody[++k];
-            phase1 += nxt === 'n' ? '\n' : nxt === 'r' ? '\r' : nxt === 't' ? '\t' : nxt;
-          } else {
-            phase1 += rawBody[k];
-          }
-        }
-        expect(out.split('\n').sort()).toEqual(phase1.split('\n').sort());
-        expect(phase1.startsWith('// var z = a(b,e).d;')).toBe(true);
-        // v13 behaviour under test: same content, trailing comment last.
-        expect(out.startsWith('// var z = a(b,e).d;')).toBe(false);
-        expect(out.endsWith('// var z = a(b,e).d;')).toBe(true);
-        return;
-      }
+      // Phase 4 note (relevant to every fixture, not a special case): two
+      // source fixes changed committed outputs - (1) walk1's numeric-id
+      // collision fix restores SOURCE order, so code_paths1's file-final
+      // comment now emits last instead of leading; (2) scrub_ trims leading
+      // whitespace off comment bodies, making round trips idempotent (the old
+      // "// " + raw-body emission added one space per pass: "// x" ->
+      // "//  x" -> ...). Snapshots were regenerated deliberately after both
+      // fixes. Regenerate only via: pnpm vitest run -u test/golden.test.js
+      // and review the diff line by line (test/README.md).
       expect(normalize(code)).toMatchSnapshot();
     });
   }

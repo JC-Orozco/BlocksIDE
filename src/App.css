@@ -81,20 +81,20 @@ html, body {
 }
 */
 
-.ReactCodeMirror {
-  /* overflow-y: scroll;
-  overflow-x: scroll; */
+/* Phase 3 (MIGRATION.md §6.1 item 2): editors moved to CodeMirror 6, whose DOM
+   root class is .cm-theme (wrapper) / .cm-editor (frame). The old CRA-era
+   .ReactCodeMirror/.CodeMirror rules retarget to the CM6 equivalents so the
+   panes keep filling their split-pane containers. */
+.cm-theme {
   overflow-x: auto;
   flex: 1;
   padding: 1px;
   margin: 0px;
 }
 
-.CodeMirror {
-  /* overflow-y: scroll;
-  overflow-x: scroll; */
-  height: 100% !important;
-  width: 100% !important;  
+.cm-editor {
+  height: 100%;
+  width: 100%;
   flex: 1;
   margin: 0px;
 }

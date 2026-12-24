@@ -266,6 +266,15 @@ Estimated: 1–2 days. Rollback: revert the branch — nothing above changes app
 
 ### Phase 2 — Blockly v13 port (the project, not a dependency bump)
 
+**DONE 2026-12-20** (branch `phase-2-blockly13`, incl. browser-QA fixes; see CHANGELOG.md).
+Execution record: golden/generator suites first (4fbb648), then dependency swap + compat
+layers (`addsub.js`, `fork-blocks.js`/`fork-msgs.js`, `generator-compat.js`). Browser QA
+found and fixed three port misses: the facade must be blockly's live CJS namespace object
+(not an ESM re-export copy — `vite.config.mjs` forces require-first conditions), v13's
+`svgResize` needs the workspace argument, and typing-in-editor caret resets. The one
+golden drift (code_paths1 trailing-comment order) was characterized as a pre-existing
+walk1 numeric-id collision bug and later FIXED at the source in Phase 4 (see Unreleased).
+
 Prerequisite: Phase 1 merged. Steps:
 
 1. **Golden tests first** (see §5): capture blocks↔JS round-trip outputs for all
@@ -299,6 +308,13 @@ the old stack remains fully tagged; Phase 2 touches only `src/blockly.js`,
 
 ### Phase 3 — Library modernization
 
+**DONE 2026-12-21** (branch `phase-3-libraries`). acorn 5→8 (`ecmaVersion:'latest'`;
+duplicate top-level function declarations kept legal via an eval-semantics Parser subclass,
+since acorn 8 correctly flags them as module errors), CodeMirror 5→6 (`@uiw/react-codemirror`
+with a small view adapter preserving `_BIDE.editorN.setValue()` call sites), `file-saver@^2`,
+`react-tabs@^6` (kills the React-18 lifecycle warning; §4 step 6's remaining console noise
+removed too). Q2 (PWA) still open: service-worker registration stays disabled, manifest kept.
+
 1. **acorn 5 → 8**: in `js2blocks.js:28` use `import * as acorn from 'acorn'`
    (`dynamic import` is native ES2020 — delete `acorn-dynamic-import`; the custom walker is
    an inlined copy of `acorn/dist/walk`, so `acorn-jsx-walk` also goes). Add
@@ -313,6 +329,15 @@ the old stack remains fully tagged; Phase 2 touches only `src/blockly.js`,
 4. Update `src/setupTests` mocks accordingly (the CM stub retargets to `@uiw/react-codemirror`).
 
 ### Phase 4 — Repo & deploy hygiene
+
+**DONE LOCALLY 2026-12-21** (branch `phase-4-hygiene`). build/ untracked + `.gitignore`;
+CI workflow (frozen-lockfile → vitest → build) and Pages artifact-deploy workflow ready —
+**activation step for the maintainer: set Pages source to "GitHub Actions" before merging,
+or the site will serve the last artifact instead of the committed folder**. Dependabot
+enabled; `pnpm audit` clean. CHANGELOG.md added with the project's attribution statement.
+§7.4 React 19 intentionally deferred (no user-visible need). The code_paths1 ordering bug
+from Phase 2 was fixed at its source here: walk1 now uses Blockly's genUid ids instead of
+a colliding local counter.
 
 1. **Stop committing `build/`** (add to `.gitignore`) and replace with a GitHub Actions
    Pages deploy (`actions/configure-pages` + artifact), keeping the site URL by setting

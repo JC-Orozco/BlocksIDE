@@ -88,6 +88,20 @@ export function installGeneratorCompat(Blockly) {
   // nested value comment as `prefixLines(nested, '// ')` (no trailing newline);
   // both are reproduced below (with the fork's prefixLines) so comment
   // separators are byte-identical.
+  // NOTE on comment space: block-level text is NOT trimmed here on purpose —
+  // the round-trip space creep is fixed at its source in js2blocks' newNode()
+  // (where acorn's raw bodies get collected). Trimming only in the generator
+  // was not idempotent because the next parse re-collects the emitted body with
+  // a fresh leading space added back by walk1.
+
+  // v13's scrub_ verbatim, minus the `e = wrap(e, this.COMMENT_WRAP - 3)` step.
+  // NOTE: block-level comment text is NOT trimmed here on purpose (see CHANGELOG
+  // 0.4.0): walk1 prepends a space to every statement it collects into a block's
+  // comment group (" hello" for '// hello'), and that space is part of the body —
+  // the fork emitted "// " + raw body, and trimming only here was not idempotent
+  // because the NEXT round trip re-collects the emitted text with a fresh leading
+  // space each pass. The creep fix lives where the space is introduced: newNode()
+  // in js2blocks trims each collected comment line once at capture time.
   gen.scrub_ = function (block, code, skipNext = false) {
     let out = '';
     if (!block.outputConnection || !block.outputConnection.targetConnection) {
@@ -164,11 +178,6 @@ export function installGeneratorCompat(Blockly) {
   // empirically that it breaks 11 other fixtures.
   gen.blockToCode = function (block, skipNext) {
     if (!block) return '';
-    // Fork parity for disabled blocks only: the fork's headless bundle
-    // unwrapped a disabled block's next chain (`return this.blockToCode(
-    // a.getNextBlock(), b, c)`); v13's isEnabled() check subsumes
-    // getInheritedDisabled(). NOTE: do NOT extend this to commented-but-
-    // enabled blocks — verified empirically that it breaks 11 fixtures.
     if (!block.isEnabled()) {
       const next = block.getNextBlock();
       return this.blockToCode(next, skipNext);

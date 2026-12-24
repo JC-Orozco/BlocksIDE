@@ -405,29 +405,58 @@ export function walk1(ast, comments, block_loc, options){
   var expression_statement = false;
   var for_init = false;
   var first_variable_declarator = true;
-  var id = 0;
+  // Phase 4 fix: use Blockly's own uid generator, shared with the engine, so
+  // block ids are globally unique. The old walk1-local counter ("0", "1", ...)
+  // collided with genUid ids of blocks already in the workspace (v13 keeps a
+  // process-wide id registry): every parseCode after the first silently
+  // RE-UIDed numeric-id blocks and shifted <comment> elements onto foreign
+  // blocks — code -> blocks lost statement / comment order. v13 exposes it as
+  // utils.idGenerator.genUid; genUid is only a top-level alias on some builds,
+  // so probe both defensively.
+  const B = window.Blockly;
+  const uidFn =
+    (B.utils && B.utils.idGenerator && B.utils.idGenerator.genUid) || B.genUid;
+  let seq = 0;
+  const genId = () => (uidFn ? uidFn.call(B.utils.idGenerator) : 'bi-' + Date.now().toString(36) + '-' + (seq++));
 
   var newNode = function(name, attrs, text, ast_node){
     var block1
     if(name === 'block'){
-      block_loc[id] = ast_node.loc
-      if(debug) console.log(id+' '+ast_node.loc.start.line);
-      attrs.id = id;
-      id += 1;
+      // DOM order == source order must hold even for NESTED blocks, which are
+      // created BEFORE their parent closes (value/statement children run inside
+      // the parent's handler). The old scheme stamped ids in creation order and
+      // reused them as y positions, so nested ids interleaved and the trailing
+      // bi_comment ended up sharing y with the statement (stable sort then
+      // reordered them). Creation order IS document order here, so stamp the
+      // root's TOP-LEVEL children from a dedicated counter in funcs.Statement;
+      // everything else just needs a unique id.
+      const myId = genId();
+      block_loc[myId] = ast_node.loc
+      if(debug) console.log(myId+' '+ast_node.loc.start.line);
+      attrs.id = myId;
       block1 = document.createElement('block');
       
       let comm1
       let first = true
       let i = last_comment
       while(i<comments.length && comments[i].loc.start.line <= ast_node.loc.start.line){
+        // Phase 4 fix: acorn hands us the RAW body after "//" (e.g. " hello" for
+        // '// hello'). The generator prefixes "// ", so keeping the raw body made
+        // every round trip add one more leading space ("//  hello", "//   hello",
+        // ... unbounded — TODO item). Trim each collected line once here, at the
+        // single point where source text enters block data; emitting "// " + the
+        // already-trimmed stored text is then idempotent for top-level AND nested
+        // (loop/if body) comments alike. Trailing whitespace is stripped by
+        // finish()/normalize() downstream.
+        const cval = String(comments[i].value).replace(/^[ \t]+/gm, '')
         if(first){
           first = false
           comm1 = document.createElement("comment")
           comm1.setAttribute('pinned', 'false')
-          comm1.append(comments[i].value)
+          comm1.append(cval)
           block1.append(comm1)
         } else {
-          comm1.append('\n'+comments[i].value)
+          comm1.append('\n'+cval)
         }
         i += 1
       }
@@ -450,15 +479,51 @@ export function walk1(ast, comments, block_loc, options){
     for (let i = 0; i < node.body.length; ++i)
       c(node.body[i], st, "Statement")
   }
+  // Phase 4 fix: statement sequence counter. The old code derived each
+  // top-level block's y from the root's child count AFTER processing the
+  // statement — but some statement handlers (e.g. function declarations, whose
+  // body is chained internally) do not append a fresh child at that moment, so
+  // several blocks received the SAME y and getTopBlocks(true)'s stable sort put
+  // trailing comment blocks before later statements. A monotonic counter fixes
+  // layout order to source order regardless of how many elements a handler adds.
+  var stmtSeq = 0;
+  // Vertical stride between stamped top-level statements. Must exceed the height
+  // of any single block so adjacent floating blocks never overlap in a live
+  // WorkspaceSvg (overlap triggers Blockly collision re-layout that can swap two
+  // statements' position-sort order). See funcs.Statement for full rationale.
+  const STMT_STRIDE = 200;
+
   funcs.Statement = function(node, st, c) {
     if(debug) console.log("Statement");
     c(node, st)
     if(!options.joinTopBlocks && current_node === root_node ){
       let lastChild = current_node.children.length
       //console.log('Statement '+lastChild);
-      current_node.children[lastChild-1].setAttribute('x', '0');
-      current_node.children[lastChild-1].setAttribute('y', (lastChild*10).toString());
-    } else{
+      const target = current_node.children[lastChild-1];
+      // Stamp only blocks that don't already carry a position. Handlers like
+      // VariableDeclaration append the block first and add value inputs
+      // (nested blocks) afterwards, so "last child" is often not this
+      // statement's block; previously those mis-stamped children got y values
+      // while the real top-level block stayed at y=0, letting the file-final
+      // bi_comment sort ahead of it (the code_paths1 reorder). Skipping
+      // already-tagged elements makes this idempotent and self-healing: the
+      // next Statement call re-targets the same untagged block.
+      if (target && !target.getAttribute('y')) {
+        stmtSeq += 1;
+        target.setAttribute('x', '0');
+        // Phase 4 follow-up (live SVG reorder): the old stride of 10px placed
+        // consecutive top-level blocks ~10px apart, but a rendered statement
+        // block is ~40-50px tall, so in a real WorkspaceSvg they OVERLAP. On
+        // load Blockly's collision handling / cleanUp() nudges overlapping same-x
+        // top blocks apart and can flip which one sorts first, so two adjacent
+        // statements (e.g. "var i = 10" then "var b = 20") appeared swapped in
+        // the canvas even though getTopBlocks(true) over our raw stamps was
+        // correct (headless bare Workspace applies x/y verbatim and never
+        // reproduces it). A stride larger than any single-block height keeps the
+        // vertical ordering unambiguous so position-sort matches source order.
+        target.setAttribute('y', (stmtSeq * STMT_STRIDE).toString());
+      }
+    } else {
       if(current_node.children.length > 0){
         var next1 = newNode('next');
         current_node.children[0].appendChild(next1);
@@ -1545,7 +1610,17 @@ export function walk1(ast, comments, block_loc, options){
   fake_last_line_node.loc.start.line = 999999 // JCOA TODO: Use total lines of text
   
   if(last_comment < comments.length){
-    current_node.appendChild(newNode('block', {type:'bi_comment'}, '', fake_last_line_node))
+    // Phase 4 fix: the file-final trailing comment block is a top-level element
+    // created outside funcs.Statement, so stamp its y explicitly to keep it
+    // BELOW every statement (this is exactly what made code_paths1's trailing
+    // comment tie at y=10 with the first statement and sort ahead of it).
+    const trail = newNode('block', {type:'bi_comment'}, '', fake_last_line_node);
+    if (current_node === root_node) {
+      stmtSeq += 1;
+      trail.setAttribute('x', '0');
+      trail.setAttribute('y', (stmtSeq * STMT_STRIDE).toString());
+    }
+    current_node.appendChild(trail)
   }
   
   return xml1;
