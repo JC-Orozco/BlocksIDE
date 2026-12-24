@@ -1,6 +1,8 @@
 bower_components
 node_modules
 
-# Phase 4 (MIGRATION.md §7.1): build output is no longer committed; the site
-# is deployed from CI artifacts by .github/workflows/pages.yml.
-build/
+# NOTE: build/ is intentionally NOT ignored here (MERGE_GUIDE.md 1b,
+# Decision B Option 1). GitHub Pages serves the committed bundle straight
+# from the master branch at /BlocksIDE/build/, so the built output must
+# stay in the tree: rebuild and re-commit build/ whenever source changes.
+# Phase 4's CI-artifact workflow (pages.yml) was removed with this change.
