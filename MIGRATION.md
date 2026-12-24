@@ -342,6 +342,16 @@ the old stack remains fully tagged; Phase 2 touches only `src/blockly.js`,
    Edge, Safari. The classic renderer's removal in v11+ makes visual QA non-optional.
 5. After Phase 1, add all of the above to CI so every subsequent step is guarded.
 
+> **Status (Phase 1, branch `modernization_2026`):** items 2–3 are implemented —
+> `test/golden.test.js` (17 snapshots in `test/__snapshots__/`), `test/generators.test.js`
+> (22 cases), both driven by `test/helpers/blockly-stack.js`. That helper assembles the
+> stack from `node-blockly/browser-raw.js` (the app's bundle), **not** `_blockly.js` as
+> item 2 sketched: probing showed the node build's `goog.dom.createDom` returns XML-shim
+> nodes without `ParentNode.append`, which `src/lib/js2blocks.js` requires (line 440).
+> It runs a bare `Blockly.Workspace` with a no-op `cleanUp_` (a WorkspaceSvg-only visual
+> re-layout that cannot affect `workspaceToCode` output). Phase 2 retargets the helper
+> only — blockly/core, plus re-check the `cleanUp_` and `domToWorkspace` assumptions.
+
 ---
 
 ## 6. Alternatives considered

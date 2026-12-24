@@ -1,0 +1,949 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`golden fixtures > code_arrays1.js round-trips to the committed snapshot 1`] = `
+"//         <block type="lists_create_with" id="]5+Ac*EH*~r#=Ml%mxS:">
+//           <mutation items="3"></mutation>
+//           <value name="items1">
+//             <block type="math_number" id="@+2YwbC)[Wg?6+_4Tojc">
+//               <field name="NUM">4</field>
+//             </block>
+//           </value>
+//           <value name="items2">
+//             <block type="math_number" id="npn[w/Znh~C_-uTD2~Z:">
+//               <field name="NUM">5</field>
+//             </block>
+//           </value>
+//         </block>
+// ...
+// ArrayExpression
+// Literal 1
+// Literal 2
+// Literal 3
+var arr1 = [1, 2, 3]"
+`;
+
+exports[`golden fixtures > code_class1.js round-trips to the committed snapshot 1`] = `
+"//   <block type="mm_class" id="28Y_dnAdV}V_y}0(lqW)" x="-7" y="0">
+//     <field name="NAME">Polygon</field>
+//     <statement name="chain">
+//       <block type="mm_named_function" id="O9poRst|DPaZlC_h_)1.">
+//         <field name="name">constructor</field>
+//         <field name="args">height,width</field>
+//         <statement name="chain">
+//           <block type="mm_assignment" id="iMXuO/v@XbvBfBtGUCli">
+//             <field name="operator">=</field>
+//             <value name="left">
+//               <block type="mm_field_return" id=":+J=bow3cnufdpLJMKBf">
+//                 <field name="NAME">this</field>
+//                 <statement name="chain">
+//                   <block type="mm_field" id="=tgI.V=mE78:5%G,1xGx">
+//                     <field name="NAME">height</field>
+//                   </block>
+//                 </statement>
+//               </block>
+//             </value>
+//             <value name="right">
+//               <block type="mm_field_return" id="AkWLw:VLogErt1krPZ~I">
+//                 <field name="NAME">height</field>
+//               </block>
+//             </value>
+//             <next>
+//               <block type="mm_assignment" id="{Gh*c#D}~Jc\`b/WHNcuK">
+//                 <field name="operator">=</field>
+//                 <value name="left">
+//                   <block type="mm_field_return" id="huv:bDxFdB{r5Pk#0i2Z">
+//                     <field name="NAME">this</field>
+//                     <statement name="chain">
+//                       <block type="mm_field" id="sEP\`u{VYZi3?%)Y9mlqx">
+//                         <field name="NAME">width</field>
+//                       </block>
+//                     </statement>
+//                   </block>
+//                 </value>
+//                 <value name="right">
+//                   <block type="mm_field_return" id="-C-*,Jkj~I{p3.cx@@6Q">
+//                     <field name="NAME">width</field>
+//                   </block>
+//                 </value>
+//               </block>
+//             </next>
+//           </block>
+//         </statement>
+//         <next>
+//           <block type="mm_get" id="#KRJ7r@_=e(ws!JtUl{T">
+//             <statement name="get">
+//               <block type="mm_named_function" id="ewg/7s0pZbgD_1BF,y-e">
+//                 <field name="name">area</field>
+//                 <field name="args">arg1, arg2, etc</field>
+//                 <statement name="chain">
+//                   <block type="mm_return" id=")t*\`Qk*yb\`4{94;RzS(p">
+//                     <value name="ret">
+//                       <block type="mm_field_return" id="QT{Px0!%2U@;o?@p8k1y">
+//                         <field name="NAME">this</field>
+//                         <statement name="chain">
+//                           <block type="mm_call" id="HaN33S*a/Wv#4S?.K2%X">
+//                             <mutation items="1" names=""></mutation>
+//                             <field name="NAME">f</field>
+//                           </block>
+//                         </statement>
+//                       </block>
+//                     </value>
+//                   </block>
+//                 </statement>
+//               </block>
+//             </statement>
+//             <next>
+//               <block type="mm_named_function" id="DwDX;Ykei(HQ{o0w+V60">
+//                 <field name="name">calcArea</field>
+//                 <field name="args"></field>
+//                 <statement name="chain">
+//                   <block type="mm_return" id="jTrtojM#^U!2*oI#@wlO">
+//                     <value name="ret">
+//                       <block type="math_arithmetic" id="bTTdseZ0%3+-4CS]7(IC">
+//                         <field name="OP">MULTIPLY</field>
+//                         <value name="A">
+//                           <shadow type="math_number" id="ic~UGY:r%XO%R=@)7rtR">
+//                             <field name="NUM">1</field>
+//                           </shadow>
+//                           <block type="mm_field_return" id="vEWsLq_2g/(:sH)x2yE8">
+//                             <field name="NAME">this</field>
+//                             <statement name="chain">
+//                               <block type="mm_field" id="%OE:{r!in6*jf;8h?Y|;">
+//                                 <field name="NAME">height</field>
+//                               </block>
+//                             </statement>
+//                           </block>
+//                         </value>
+//                         <value name="B">
+//                           <shadow type="math_number" id="5NY)=B+ca/@8mfZsy7O;">
+//                             <field name="NUM">1</field>
+//                           </shadow>
+//                           <block type="mm_field_return" id="X{mm=gqUQa/wW2!])dQv">
+//                             <field name="NAME">this</field>
+//                             <statement name="chain">
+//                               <block type="mm_field" id="*5hmN@wld*;P}6!b8qA[">
+//                                 <field name="NAME">width</field>
+//                               </block>
+//                             </statement>
+//                           </block>
+//                         </value>
+//                       </block>
+//                     </value>
+//                   </block>
+//                 </statement>
+//               </block>
+//             </next>
+//           </block>
+//         </next>
+//       </block>
+//     </statement>
+//   </block>
+//  Maybe chain next on MethodDefinition
+class Polygon{
+  constructor(height,width){
+    this.height = height
+    this.width = width
+  }
+  //     this.height = 123;
+  get   area(){
+      return this.calcArea()
+    }
+  calcArea(){
+    return (this.height * this.width)
+  }
+}
+
+class Polygon2{
+  constructor(height,width){
+    this.height = height
+    this.width = width
+  }
+  //     this.height = 123;
+  static   get   area(){
+        return "static"
+      }
+  static   set   size(x){
+      }
+  static   calcArea(){
+      return (this.height * this.width)
+    }
+}
+
+//     this.height = 123;
+var Polygon3 = class {
+  constructor(height,width){
+    this.height = height
+    this.width = width
+  }
+  //     this.height = 123;
+  get   area(){
+      return this.calcArea()
+    }
+  calcArea(){
+    return (this.height * this.width)
+  }
+}
+
+Polygon2.prototype.calcArea = function (){
+  return "new calcArea"
+}
+
+
+class Square extends Polygon{
+  calcArea(){
+    return (2 * super.calcArea())
+  }
+  myStaticFn(){
+  }
+}
+
+var t1 = 123"
+`;
+
+exports[`golden fixtures > code_export1.js round-trips to the committed snapshot 1`] = `
+"export   var a = 10
+
+export   var f1 = function (){
+    var t1 = 1
+  }"
+`;
+
+exports[`golden fixtures > code_functions1.js round-trips to the committed snapshot 1`] = `
+"// var pi = 3.141593
+// var str1 = "Hello"
+
+// var a = function(x,y,z){
+//   var b = function(u,v){
+//   };
+// };
+
+// var str1 = "Hello"
+
+// function sum (x, y) { return x + y }
+
+// function a(x,y,z){
+//   function b(u,v){
+//     return u*v
+//   }
+// }
+//  This works for now as anonymous function
+var f1 = function (a,b,c){
+  var x = a
+  var y = b
+  return ((x + y) + c)
+}
+
+
+var args = [1, 2, 3]
+
+f1(...args)
+
+f1({'a': 2, 'b': 3})"
+`;
+
+exports[`golden fixtures > code_generator1.js round-trips to the committed snapshot 1`] = `
+"function* idMaker(){
+  var index = 0
+  while (true) {
+    index++
+    yield index
+  }
+}
+
+function* idMaker(){
+  var index = 0
+  while (true) {
+    var x = yield* index++
+  }
+}"
+`;
+
+exports[`golden fixtures > code_if1.js round-trips to the committed snapshot 1`] = `
+"//   <block type="controls_if" id="T}]LQHU4ggUmo/6eaUC4" x="43" y="-10">
+//     <mutation else="1"></mutation>
+//     <value name="IF0">
+//       <block type="logic_compare" id="(zE~iShn}oW4-Dx=-,b{">
+//         <field name="OP">EQ</field>
+//         <value name="A">
+//           <block type="mm_field_return" id="ZT1tL5M0x7fKccMP9O8F">
+//             <field name="NAME">field1</field>
+//           </block>
+//         </value>
+//         <value name="B">
+//           <block type="math_number" id="\`e~?I5*_:PS_k.CJ58C6">
+//             <field name="NUM">1</field>
+//           </block>
+//         </value>
+//       </block>
+//     </value>
+//     <statement name="DO0">
+//       <block type="mm_field" id="eiwc0*(8O,lyGeO:yNcU">
+//         <field name="NAME">console</field>
+//         <statement name="chain">
+//           <block type="mm_function_call" id="7;p\`;Jha1e+6W1F11-hr">
+//             <mutation items="2"></mutation>
+//             <field name="NAME">log</field>
+//             <value name="items1">
+//               <block type="math_number" id="^/~n2DC]!e_Z\`s{6H#sC">
+//                 <field name="NUM">0</field>
+//               </block>
+//             </value>
+//           </block>
+//         </statement>
+//       </block>
+//     </statement>
+//     <statement name="ELSE">
+//       <block type="mm_field" id="Ba,Y@O:N/rnTIGS3xX3x">
+//         <field name="NAME">console</field>
+//         <statement name="chain">
+//           <block type="mm_function_call" id=")jx@sqj+w_9?N=R4O|)d">
+//             <mutation items="2"></mutation>
+//             <field name="NAME">log</field>
+//             <value name="items1">
+//               <block type="math_number" id="}vp:;Ug%OyMSl[Ke,Amp">
+//                 <field name="NUM">1</field>
+//               </block>
+//             </value>
+//           </block>
+//         </statement>
+//       </block>
+//     </statement>
+//   </block>
+var x = console.log("yes")
+
+console.log("no")
+
+// var x = console.log("yes");
+// var x = 3;
+if (a == 1) {
+  console.log("a==1")
+}
+
+if (a == 1) {
+  console.log("a==1")
+} else {
+  console.log("a!=1")
+}"
+`;
+
+exports[`golden fixtures > code_import1.js round-trips to the committed snapshot 1`] = `
+"import myLib1 from "MyModule"
+
+import * as myDefault from "MyModule"
+
+import {a as b,c as d,e} from "MyModule""
+`;
+
+exports[`golden fixtures > code_loops1.js round-trips to the committed snapshot 1`] = `
+"++i
+
+for( var i = 0; (i < 10); ++i ){
+  var var1 = i
+}
+
+for(let j in [4, 5, 6]){
+  var var2 = j
+}
+
+var a = 0
+
+while (a < 3) {
+  a += 1
+  console1.logln(a)
+}"
+`;
+
+exports[`golden fixtures > code_maps1.js round-trips to the committed snapshot 1`] = `
+"//   <block type="mm_var" id="%Bb_L(O=eNWYzD8%g0xb" x="11" y="53">
+//     <field name="var">map1</field>
+//     <value name="val">
+//       <block type="maps_create_with" id="vhOaheelPmUn3,T;.:]O">
+//         <mutation items="3"></mutation>
+//         <value name="ADD1">
+//           <block type="maps_create" id="Jhd]g\`zveGl8Zluzvbgi">
+//             <value name="KEY">
+//               <block type="text" id="/Rz0}*b[d+=s,w={aj}#">
+//                 <field name="TEXT">a</field>
+//               </block>
+//             </value>
+//             <value name="VAL">
+//               <block type="math_number" id="bh5;hvmXffL|N^cGhY_u">
+//                 <field name="NUM">1</field>
+//               </block>
+//             </value>
+//           </block>
+//         </value>
+//         <value name="ADD2">
+//           <block type="maps_create" id="Lo4dz+=[W;N=]pHsU/Bl">
+//             <value name="KEY">
+//               <block type="text" id=":PyI,z6WUhC_\`^OH#lLF">
+//                 <field name="TEXT">b</field>
+//               </block>
+//             </value>
+//             <value name="VAL">
+//               <block type="text" id="6:QDb}_zxdGF..dcbdSI">
+//                 <field name="TEXT">two</field>
+//               </block>
+//             </value>
+//           </block>
+//         </value>
+//       </block>
+//     </value>
+//   </block>
+//  On the generated code of this the map is including the 0 item as null, the generator should either ignore this 0 case of fix the index on the block mutator definition.
+var map1 = {'a': 1, 'b': "two"}
+
+//  This is not yet well handled
+var map2 = {'a': a, 'b': b}"
+`;
+
+exports[`golden fixtures > code_math1.js round-trips to the committed snapshot 1`] = `
+"// <block type="mm_assignment" id="kR|a.@h-?TktFmF0]v]s" x="47" y="156">
+//   <value name="left">
+//     <block type="mm_var_name" id="~iY!1;F1qs1ag~6F[WO%">
+//       <field name="NAME">a</field>
+//     </block>
+//   </value>
+//   <value name="right">
+//     <block type="mm_field_return" id="k2j2eFUUezsc,+z.2C7N">
+//       <field name="NAME">b</field>
+//     </block>
+//   </value>
+// </block>
+var a = (((1 + 2) + 3) * 4)
+
+var b = ((1 + 2) + 3 * 4)
+
+var i = 0
+
+var j
+
+i = (i + 1)
+
+j = i
+
+//
+
+// //
+// ////  <block type="mm_unary" id="y85MmZA@l#CXm=yRP,,[" x="74" y="125">
+// ////    <field name="operator">++</field>
+// ////    <value name="expression">
+// ////      <block type="mm_var_name" id="P2iLZVF8Lmv+AeU;%c(G">
+// ////        <field name="NAME">var1</field>
+// ////      </block>
+// ////    </value>
+// ////  </block>
+++i
+
+j += 10"
+`;
+
+exports[`golden fixtures > code_paths1.js round-trips to the committed snapshot 1`] = `
+"// var z = a(b,e).d;
+
+//  Stack for MemberExpressions and CallExpressions? They use reverse order.
+//  MemberExpression node.property.name c Identifier
+//  MemberExpression node.property.name b Identifier
+//  Identifier node.name a
+//   <block type="mm_var" id=";JN_6uL#9byV;6^.\`cxo" x="30" y="69">
+//     <field name="var">x</field>
+//     <value name="val">
+//       <block type="mm_field_return" id="uG%|aPuEWFq9.RLZ!3xj">
+//         <field name="NAME">a</field>
+//         <statement name="chain">
+//           <block type="mm_field" id="^l~_^w?XJ}DwDG[!Zm?a">
+//             <field name="NAME">b</field>
+//             <statement name="chain">
+//               <block type="mm_field" id="+{#LqFan}zF7#_Pa)nuw">
+//                 <field name="NAME">c</field>
+//               </block>
+//             </statement>
+//           </block>
+//         </statement>
+//       </block>
+//     </value>
+//   </block>
+// var x = a.b.c;
+//  MemberExpression node.property.name g Identifier
+//  CallExpression node.callee MemberExpression node.arguments Array[0]
+//  MemberExpression node.property.name f Identifier
+//  CallExpression node.callee Identifier node.callee.name d node.arguments Array[0]
+//  Identifier node.name d
+// <block type="mm_var" id="k:RcOQ#2^{)n[g42h.(." x="1" y="3">
+//   <field name="var">y</field>
+//   <value name="val">
+//     <block type="mm_call_return" id="[-}LO6o*BU=rkA\`pW@}/">
+//       <mutation items="1" names=""></mutation>
+//       <field name="NAME">d</field>
+//       <statement name="chain">
+//         <block type="mm_call" id="*6a=+GV*9bHhR@0BiYDY">
+//           <mutation items="1" names=""></mutation>
+//           <field name="NAME">f</field>
+//           <statement name="chain">
+//             <block type="mm_field" id="4i)X1i-ECLO_RGmIiijB">
+//               <field name="NAME">g</field>
+//             </block>
+//           </statement>
+//         </block>
+//       </statement>
+//     </block>
+//   </value>
+// </block>
+// var y = d().f().g;
+//  MemberExpression node.property.name d Identifier
+//  CallExpression node.callee Identifier a
+//    node.arguments[0] MemberExpression node.arguments[0].property.name c
+//  Identifier name a
+//  MemberExpression node.property.name c
+//  Identifier name b
+//  Identifier name e
+// VariableDeclaration
+// VariableDeclarator
+// Pattern Identifier
+// VariablePattern z
+// MemberExpression d
+// CallExpression
+// Identifier a
+// MemberExpression c
+// Identifier b
+// Identifier e
+// <block type="mm_var" id="DqhFDq6,eHKI6P(6a*0K" x="1" y="3">
+//   <field name="var">z</field>
+//   <value name="val">
+//     <block type="mm_call_return" id="s%OXY8%?Oh{Y%}y3mJ;R">
+//       <mutation items="3" names="b,c"></mutation>
+//       <field name="NAME">a</field>
+//       <value name="items1">
+//         <block type="mm_field_return" id="0sF4w6t!(yP:p:|,}C,J">
+//           <field name="NAME">b</field>
+//           <statement name="chain">
+//             <block type="mm_field" id="V-)[KbmST?C}Wy~RRc^Z">
+//               <field name="NAME">c</field>
+//             </block>
+//           </statement>
+//         </block>
+//       </value>
+//       <value name="items2">
+//         <block type="mm_field_return" id="6jE)lt5y{Oc(8[A=(-~}">
+//           <field name="NAME">e</field>
+//         </block>
+//       </value>
+//       <statement name="chain">
+//         <block type="mm_field" id="S?VFeA393Escch348|Sb">
+//           <field name="NAME">d</field>
+//         </block>
+//       </statement>
+//     </block>
+//   </value>
+// </block>
+//   <block type="mm_var" id="Ch@n~-0@phx=_BDB!fdR" x="60" y="52">
+//     <field name="var">var1</field>
+//     <value name="val">
+//       <block type="mm_call" id="mM??*:,eFeZX[+5RyLrd">
+//         <mutation items="1" names=""></mutation>
+//         <field name="NAME">a</field>
+//         <value name="chain">
+//           <block type="mm_field" id="*-;\`vdM2K2-i+@+K@EBp">
+//             <field name="NAME">b</field>
+//           </block>
+//         </value>
+//       </block>
+//     </value>
+//   </block>
+// var z = c.a().b() //.b
+var z = a(b.c, e)
+  .d"
+`;
+
+exports[`golden fixtures > code_switch1.js round-trips to the committed snapshot 1`] = `
+"//   <block type="mm_var" id="WcJiMkb8NN5U!4gU^1FQ" x="-44" y="1">
+//     <field name="var">var1</field>
+//     <value name="val">
+//       <block type="text" id="v5Dl3gxzN5D[0L#Txp/o">
+//         <field name="TEXT">x</field>
+//       </block>
+//     </value>
+//     <next>
+//       <block type="mm_var" id="=sXOb%75}P8UuXRXlDCY">
+//         <field name="var">var2</field>
+//         <next>
+//           <block type="mm_switch" id="U,g[\`xPB\`a-hRb@=|Gjr">
+//             <mutation items="3"></mutation>
+//             <value name="switch">
+//               <block type="mm_var_name" id="lh{j/=O:3]Uv8nabN|S4">
+//                 <field name="NAME">var1</field>
+//               </block>
+//             </value>
+//             <value name="items1">
+//               <block type="mm_case" id="wHXbGeup/AAVa!KN7:x]">
+//                 <value name="case">
+//                   <block type="text" id="4t1,:0eW9woVDk1f8tq[">
+//                     <field name="TEXT">a</field>
+//                   </block>
+//                 </value>
+//                 <statement name="statement">
+//                   <block type="mm_assignment" id="YH}b,f?@x#oQqdMhW.n;">
+//                     <field name="operator">=</field>
+//                     <value name="left">
+//                       <block type="mm_var_name" id="oF_*m]O]2EVL59_5b=B^">
+//                         <field name="NAME">var2</field>
+//                       </block>
+//                     </value>
+//                     <value name="right">
+//                       <block type="math_number" id="xyQ,BzLydn}WddTILG|7">
+//                         <field name="NUM">1</field>
+//                       </block>
+//                     </value>
+//                   </block>
+//                 </statement>
+//               </block>
+//             </value>
+//             <value name="items2">
+//               <block type="mm_case" id="m=2_YEVY*u}\`yZI0xtKV">
+//                 <value name="case">
+//                   <block type="text" id="/SfFtp_K]~0;CDI6qPd7">
+//                     <field name="TEXT">b</field>
+//                   </block>
+//                 </value>
+//                 <statement name="statement">
+//                   <block type="mm_assignment" id="oGb:_~tJKL{xrQrN-UmE">
+//                     <field name="operator">=</field>
+//                     <value name="left">
+//                       <block type="mm_var_name" id="9d8pM+3Ruke-sFn7Wkhg">
+//                         <field name="NAME">var2</field>
+//                       </block>
+//                     </value>
+//                     <value name="right">
+//                       <block type="math_number" id="B(7C(IzUZ}i?sVZ3cLM)">
+//                         <field name="NUM">2</field>
+//                       </block>
+//                     </value>
+//                   </block>
+//                 </statement>
+//               </block>
+//             </value>
+//             <statement name="default">
+//               <block type="mm_assignment" id="vVjj;A)BbM[AGP=DiXR]">
+//                 <field name="operator">=</field>
+//                 <value name="left">
+//                   <block type="mm_var_name" id="pE#pIf,kgHAlIr8Gqul4">
+//                     <field name="NAME">var2</field>
+//                   </block>
+//                 </value>
+//                 <value name="right">
+//                   <block type="math_number" id="eyN[Q/3ctLVlu6(uAOPf">
+//                     <field name="NUM">3</field>
+//                   </block>
+//                 </value>
+//               </block>
+//             </statement>
+//           </block>
+//         </next>
+//       </block>
+//     </next>
+//   </block>
+var var1 = "x"
+
+var var2
+
+switch(var1){
+case "a":  var2 = 1
+
+  break
+
+case "b":  var2 = 2
+
+  break
+
+default:   var2 = 3
+}"
+`;
+
+exports[`golden fixtures > code_try1.js round-trips to the committed snapshot 1`] = `
+"//   <block type="mm_try_catch" id="\`BY0Ob?a15.(oq)?a-^7" x="-7" y="0">
+//     <field name="parameter">e</field>
+//     <statement name="try">
+//       <block type="mm_var" id="pX0L_ywO98GQ1}86w;dD">
+//         <field name="var">a</field>
+//         <value name="val">
+//           <block type="math_number" id="uJ{M,zKi2Pux,b.T58O+">
+//             <field name="NUM">1</field>
+//           </block>
+//         </value>
+//       </block>
+//     </statement>
+//     <statement name="catch">
+//       <block type="mm_var" id="]YU\`9oT9{x1(DTZwt(rQ">
+//         <field name="var">err</field>
+//         <value name="val">
+//           <block type="mm_field_return" id="YJb%;XqH.euyl@E960]p">
+//             <field name="NAME">e</field>
+//           </block>
+//         </value>
+//       </block>
+//     </statement>
+//     <statement name="finally">
+//       <block type="mm_var" id="EC0]7^f[MaeTp|+k!i3s">
+//         <field name="var">z</field>
+//         <value name="val">
+//           <block type="math_number" id=".LFQQL!h0c0LtyEu!\`}e">
+//             <field name="NUM">123</field>
+//           </block>
+//         </value>
+//       </block>
+//     </statement>
+//   </block>
+try{
+  var a = 1
+  throw "my throw error test"
+
+} catch(e){
+  var err = e
+
+} finally{
+  var z = 123
+}"
+`;
+
+exports[`golden fixtures > code1_a.js round-trips to the committed snapshot 1`] = `
+"export   function sum(x,y){
+    return (x + y)
+  }
+
+export   var pi = 3.141593
+
+export   class Polygon{
+    constructor(height,width){
+      this.height = height
+      this.width = width
+    }
+    get   area(){
+        return this.calcArea()
+      }
+    calcArea(){
+      return (this.height * this.width)
+    }
+  }"
+`;
+
+exports[`golden fixtures > code1_d.js round-trips to the committed snapshot 1`] = `
+"a.b = b
+
+c = d"
+`;
+
+exports[`golden fixtures > code1_e.js round-trips to the committed snapshot 1`] = `
+"//   <block type="controls_if" id="T}]LQHU4ggUmo/6eaUC4" x="43" y="-10">
+//     <mutation else="1"></mutation>
+//     <value name="IF0">
+//       <block type="logic_compare" id="(zE~iShn}oW4-Dx=-,b{">
+//         <field name="OP">EQ</field>
+//         <value name="A">
+//           <block type="mm_field_return" id="ZT1tL5M0x7fKccMP9O8F">
+//             <field name="NAME">field1</field>
+//           </block>
+//         </value>
+//         <value name="B">
+//           <block type="math_number" id="\`e~?I5*_:PS_k.CJ58C6">
+//             <field name="NUM">1</field>
+//           </block>
+//         </value>
+//       </block>
+//     </value>
+//     <statement name="DO0">
+//       <block type="mm_field" id="eiwc0*(8O,lyGeO:yNcU">
+//         <field name="NAME">console</field>
+//         <statement name="chain">
+//           <block type="mm_function_call" id="7;p\`;Jha1e+6W1F11-hr">
+//             <mutation items="2"></mutation>
+//             <field name="NAME">log</field>
+//             <value name="items1">
+//               <block type="math_number" id="^/~n2DC]!e_Z\`s{6H#sC">
+//                 <field name="NUM">0</field>
+//               </block>
+//             </value>
+//           </block>
+//         </statement>
+//       </block>
+//     </statement>
+//     <statement name="ELSE">
+//       <block type="mm_field" id="Ba,Y@O:N/rnTIGS3xX3x">
+//         <field name="NAME">console</field>
+//         <statement name="chain">
+//           <block type="mm_function_call" id=")jx@sqj+w_9?N=R4O|)d">
+//             <mutation items="2"></mutation>
+//             <field name="NAME">log</field>
+//             <value name="items1">
+//               <block type="math_number" id="}vp:;Ug%OyMSl[Ke,Amp">
+//                 <field name="NUM">1</field>
+//               </block>
+//             </value>
+//           </block>
+//         </statement>
+//       </block>
+//     </statement>
+//   </block>
+if (a == 1) {
+  console.log("a==1")
+} else {
+  console.log("a!=1")
+}
+
+//  Stack for MemberExpressions and CallExpressions? They use reverse order.
+//  MemberExpression node.property.name c Identifier
+//  MemberExpression node.property.name b Identifier
+//  Identifier node.name a
+//   <block type="mm_var" id=";JN_6uL#9byV;6^.\`cxo" x="30" y="69">
+//     <field name="var">x</field>
+//     <value name="val">
+//       <block type="mm_field_return" id="uG%|aPuEWFq9.RLZ!3xj">
+//         <field name="NAME">a</field>
+//         <statement name="chain">
+//           <block type="mm_field" id="^l~_^w?XJ}DwDG[!Zm?a">
+//             <field name="NAME">b</field>
+//             <statement name="chain">
+//               <block type="mm_field" id="+{#LqFan}zF7#_Pa)nuw">
+//                 <field name="NAME">c</field>
+//               </block>
+//             </statement>
+//           </block>
+//         </statement>
+//       </block>
+//     </value>
+//   </block>
+var x = a.b.c
+
+//  MemberExpression node.property.name g Identifier
+//  CallExpression node.callee MemberExpression node.arguments Array[0]
+//  MemberExpression node.property.name f Identifier
+//  CallExpression node.callee Identifier node.callee.name d node.arguments Array[0]
+//  Identifier node.name d
+// <block type="mm_var" id="k:RcOQ#2^{)n[g42h.(." x="1" y="3">
+//   <field name="var">y</field>
+//   <value name="val">
+//     <block type="mm_call_return" id="[-}LO6o*BU=rkA\`pW@}/">
+//       <mutation items="1" names=""></mutation>
+//       <field name="NAME">d</field>
+//       <statement name="chain">
+//         <block type="mm_call" id="*6a=+GV*9bHhR@0BiYDY">
+//           <mutation items="1" names=""></mutation>
+//           <field name="NAME">f</field>
+//           <statement name="chain">
+//             <block type="mm_field" id="4i)X1i-ECLO_RGmIiijB">
+//               <field name="NAME">g</field>
+//             </block>
+//           </statement>
+//         </block>
+//       </statement>
+//     </block>
+//   </value>
+// </block>
+var y = d()
+  .f()
+  .g
+
+//  MemberExpression node.property.name d Identifier
+//  CallExpression node.callee Identifier a
+//    node.arguments[0] MemberExpression node.arguments[0].property.name c
+//  Identifier name a
+//  MemberExpression node.property.name c
+//  Identifier name b
+//  Identifier name e
+// VariableDeclaration
+// VariableDeclarator
+// Pattern Identifier
+// VariablePattern z
+// MemberExpression d
+// CallExpression
+// Identifier a
+// MemberExpression c
+// Identifier b
+// Identifier e
+// <block type="mm_var" id="DqhFDq6,eHKI6P(6a*0K" x="1" y="3">
+//   <field name="var">z</field>
+//   <value name="val">
+//     <block type="mm_call_return" id="s%OXY8%?Oh{Y%}y3mJ;R">
+//       <mutation items="3" names="b,c"></mutation>
+//       <field name="NAME">a</field>
+//       <value name="items1">
+//         <block type="mm_field_return" id="0sF4w6t!(yP:p:|,}C,J">
+//           <field name="NAME">b</field>
+//           <statement name="chain">
+//             <block type="mm_field" id="V-)[KbmST?C}Wy~RRc^Z">
+//               <field name="NAME">c</field>
+//             </block>
+//           </statement>
+//         </block>
+//       </value>
+//       <value name="items2">
+//         <block type="mm_field_return" id="6jE)lt5y{Oc(8[A=(-~}">
+//           <field name="NAME">e</field>
+//         </block>
+//       </value>
+//       <statement name="chain">
+//         <block type="mm_field" id="S?VFeA393Escch348|Sb">
+//           <field name="NAME">d</field>
+//         </block>
+//       </statement>
+//     </block>
+//   </value>
+// </block>
+var z = a(b.c, e)
+  .d
+
+function sum(x,y){
+  return (x + y)
+}
+
+var pi = 3.141593
+
+var str1 = "Hello"
+
+var a = function (x,y,z){
+  var b = function (u,v){
+  }
+
+}
+
+
+function a(x,y,z){
+  function b(u,v){
+    return (u * v)
+  }
+}
+
+// <block type="mm_assignment" id=".#4)6yX{BcN:,ncnvTSM" x="38" y="17">
+//   <value name="left">
+//     <block type="mm_field_return" id="_p@;bafC78w9=?|h|OGN">
+//       <field name="NAME">a</field>
+//     </block>
+//   </value>
+//   <value name="right">
+//     <block type="mm_field_return" id="(/L)Ydi?3ldOrV)oF_--">
+//       <field name="NAME">b</field>
+//     </block>
+//   </value>
+// </block>
+class Polygon{
+  constructor(height,width){
+    this.height = height
+    this.width = width
+  }
+  //     this.height = 123;
+  get   area(){
+      return this.calcArea()
+    }
+  calcArea(){
+    return (this.height * this.width)
+  }
+}"
+`;
+
+exports[`golden fixtures: test/fix/ > fix2.js round-trips to the committed snapshot 1`] = `
+"//  x = 2
+var x = (function b(){
+  return [1, 2, 3]
+}
+)()
+  .[1]"
+`;

@@ -7,16 +7,12 @@ import './App.css';
 import 'react-tabs/style/react-tabs.css';
 import Layout1 from './components/Layout1.jsx';
 import Blockly from './blockly';
-// Snap.svg for the 2017 Blockly bundle, via the Phase-1 global shim that
-// replaces the old webpack-only imports-loader request (MIGRATION.md §4 step 6).
-import Snap from './lib/snap-global';
 
 class App extends Component {
   // React 18: renamed from componentWillMount; identical timing (MIGRATION.md §2.3 item 2).
   UNSAFE_componentWillMount(){
     // Global scope
     window.Blockly = Blockly
-    window.Snap = Snap
 
     window._BIDE = {}
     let _BIDE = window._BIDE
@@ -53,7 +49,7 @@ class App extends Component {
       let Blockly = window.Blockly
       // Set this on a getCode function
       //if(!window._BIDE.b2c_error){
-        let blockly_code = Blockly.JavaScript.workspaceToCode(Blockly.mainWorkspace);
+        let blockly_code = Blockly.JavaScript.workspaceToCode(Blockly.getMainWorkspace());
         window._BIDE.blockly_code = blockly_code;
         try{
           window._BIDE.editor2.setValue(blockly_code)

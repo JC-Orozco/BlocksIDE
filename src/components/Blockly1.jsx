@@ -449,6 +449,10 @@ class Blockly1 extends Component {
       blocklyDiv.style.top = '0px' // y + 'px';
       blocklyDiv.style.width = blocklyArea.offsetWidth + 'px';
       blocklyDiv.style.height = blocklyArea.offsetHeight + 'px';
+      // v13: Blockly.common.svgResize(workspace) is the live API (the old
+      // no-arg WorkspaceSvg.prototype.svgResize is gone; the global form only
+      // guesses via getMainWorkspace, which this app never sets). Pass the
+      // injected workspace explicitly.
       Blockly.svgResize(workspace);
     };
     //window.addEventListener('resize', onresize, false);

@@ -2,39 +2,64 @@
 // Licensed under the Apache License, Version 2.0 (the "License");
 // https://github.com/JC-Orozco/BlocksIDE
 
-// Phase 1 (MIGRATION.md §4 step 7): src/ is native ESM under Vite, so the old
-// CommonJS require()/module.exports graph becomes static ESM imports.
-// `node-blockly` ships CJS; Vite's dep-optimizer pre-bundles it and exposes
-// module.exports as the default export.
+// Phase 2 (MIGRATION.md §3): Replace node-blockly (forked Blockly v8-era bundle)
+// with official blockly@^13 (RaspberryPiFoundation/blockly v13.5.1).
 //
-// The old `typeof window !== 'undefined'` branch picked the Node-only build
-// (_blockly.js) when no DOM existed. Nothing in this repo loads blockly.js
-// outside a browser/jsdom (the Vitest suite mocks './blockly'), and Phase 2
-// replaces node-blockly with modern blockly (MIGRATION.md §5), so the browser
-// build is imported directly here.
-import Blockly from 'node-blockly/browser-raw.js';
-import biBlocks from './lib/bi_blockly/blocks/bi_blockly.js';
-import blocklyJS from 'node-blockly/lib/javascript_compressed';
-import biBlocksJS from './lib/bi_blockly/generators/javascript/bi_blockly.js';
+// The old `node-blockly` was a patched fork containing ~30 custom methods
+// (appendAddSub*, FieldClickImage, etc.) that don't exist in vanilla Blockly.
+// This module imports the v13 core + blocks + javascript generator + English
+// locale, then installs the AddSub compatibility machinery (see ./lib/addsub.js).
+//
+// Key changes from Phase 1:
+// - Modular imports instead of CJS bundle
+// - Blockly namespace assembled from v13 named exports (ESM) or CJS default
+// - Blockly.Msg populated from blockly/msg/en
+// - Blockly.JavaScript set from javascriptGenerator
+// - AddSub machinery installed via ./lib/addsub.js
+// - No addSelect patch (v13 handles flyout rendering correctly)
 
+// Assemble the classic mutable Blockly namespace.
+//
+// Phase-2 browser QA: with plain ESM imports, Vite resolves blockly/core to
+// blockly.mjs, which re-exports only a curated list from the live UMD
+// namespace; `{...core}` copies or globalThis.Blockly (which v13 pre-seeds as
+// just {Msg}) detach from the object v13 internals use — svgResize then
+// crashes ("undefined.options") and class extends fail (missing FieldImage).
+// vite.config.mjs sets resolve.conditions=['require',...] so these imports get
+// the CJS entrypoints whose module.exports IS the single mutable namespace.
+import * as core from 'blockly/core';
+import 'blockly/blocks';
+import { javascriptGenerator } from 'blockly/javascript';
+import * as enMessages from 'blockly/msg/en';
+import { installAddSub } from './lib/addsub.js';
+import { installGeneratorCompat } from './lib/generator-compat.js';
+import biBlocks from './lib/bi_blockly/blocks/bi_blockly.js';
+import biBlocksJS from './lib/bi_blockly/generators/javascript/bi_blockly.js';
+import { installForkBlocks } from './lib/fork-blocks.js';
+
+const Blockly = core.default || { ...core };
+
+// Set up Blockly.JavaScript from the javascript generator
+Blockly.JavaScript = javascriptGenerator;
+
+// Populate Blockly.Msg with English messages
+Object.assign(Blockly.Msg, enMessages);
+
+// Set up Blockly namespace for global access
+window.Blockly = Blockly;
+
+// Install AddSub compatibility machinery
+installAddSub(Blockly);
+
+// Install generator compatibility shims (verbatim comment emission)
+installGeneratorCompat(Blockly);
+
+// Register custom blocks
 biBlocks(Blockly);
-blocklyJS(Blockly);
 biBlocksJS(Blockly);
 
-// Blocks in the toolbox flyout call addSelect on mouseover, and addSelect
-// re-appends the block's SVG group to move it to the front. Current Chrome
-// versions then send the following mousedown to the parent group instead of
-// the block, so no block could be dragged out of the toolbox (issue #24).
-// Flyout blocks never overlap, so there only the highlight class is needed.
-if (Blockly.BlockSvg) {
-  const addSelect = Blockly.BlockSvg.prototype.addSelect;
-  Blockly.BlockSvg.prototype.addSelect = function() {
-    if (this.isInFlyout) {
-      Blockly.addClass_(this.svgGroup_, 'blocklySelected');
-      return;
-    }
-    addSelect.call(this);
-  };
-}
+// Register the fork's custom "standard" blocks: the AddSub lists_create_with
+// (overrides v13's standard block) and the Maps family (see ./lib/fork-blocks.js)
+installForkBlocks(Blockly);
 
 export default Blockly;

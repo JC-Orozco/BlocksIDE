@@ -1,10 +1,17 @@
-// Test setup for Vitest (Phase 1; ported from the CRA/Jest setupTests.js).
+// Test setup for Vitest (Phase 2; ported from the CRA/Jest setupTests.js).
 // Vitest loads this file before each test suite via vite.config.js
 // (`test.setupFiles`). No package.json change needed.
 //
 // These are test doubles for the browser-only pieces of App.jsx's module graph
 // that cannot run under jsdom (the real Blockly SVG renderer and CodeMirror).
 // `pnpm run build`/`pnpm start` still use the real implementations.
+//
+// Phase 2 (MIGRATION.md §5): Updated Blockly mock to match v13 API surface:
+// - mainWorkspace → getMainWorkspace()
+// - cleanUp_ → cleanUp
+// - topBlocks_ → getTopBlocks()
+// - Removed goog.dom.createDom (no longer needed, using standard DOM API)
+// - Xml.domToWorkspace arg order swapped (xml, workspace)
 
 import { vi } from 'vitest';
 
@@ -44,20 +51,20 @@ import { vi } from 'vitest';
 //    getScreenCTM, createSVGPoint), so mounting the app would crash. This stub
 //    provides just the surface the components touch while rendering:
 //      - Blockly1: inject() / svgResize() and workspace.addChangeListener()
-//      - parseCode: goog.dom.createDom(), Xml.domToWorkspace(), mainWorkspace
+//      - parseCode: Xml.domToWorkspace(), getMainWorkspace()
 //      - updateWorkspace: JavaScript.workspaceToCode()
 //    Unlike Jest, Vitest is ESM: App.jsx's `import Blockly from './blockly'`
 //    reads the `.default` export, so the stub object is wrapped in `default`.
 vi.mock('./blockly', () => {
   const workspace = {
     _topBlocks: [],
-    get topBlocks_() {
+    getTopBlocks() {
       return this._topBlocks;
     },
     clear() {
       this._topBlocks = [];
     },
-    cleanUp_() {},
+    cleanUp() {},
     addChangeListener() {},
     getBlockById() {
       return null;
@@ -65,16 +72,9 @@ vi.mock('./blockly', () => {
   };
   return {
     default: {
-      mainWorkspace: workspace,
+      getMainWorkspace: () => workspace,
       inject: () => workspace,
       svgResize: () => {},
-      goog: {
-        dom: {
-          // js2blocks only ever passes a tag name and then calls setAttribute(),
-          // appendChild() and reads .children, all supported by real DOM nodes.
-          createDom: (tag) => globalThis.document.createElement(tag),
-        },
-      },
       Xml: {
         domToWorkspace: () => {},
         workspaceToDom: () => globalThis.document.createElement('xml'),

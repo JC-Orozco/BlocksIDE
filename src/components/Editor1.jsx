@@ -28,9 +28,10 @@ class Editor1 extends Component {
     };
   }
   updateCode(newCode) {
-    this.setState({
-        code: newCode,
-    });
+    // No setState here: react-codemirror2's UnControlled keeps its own buffer,
+    // and re-rendering on every keystroke is what risks resetting the caret to
+    // the end of the doc when typing mid-code (value prop -> editor churn).
+    // The parse pipeline reads window._BIDE.code directly.
     window._BIDE.code = newCode
     parseCode(newCode)
     window._BIDE.code_prev = window._BIDE.code;
@@ -72,6 +73,15 @@ class Editor1 extends Component {
           style={style2}
           editorDidMount={editor => { window._BIDE.editor1 = editor; }}
           value={this.state.code}
+          // MIGRATION.md §4 step 8: react-codemirror2's UnControlled does NOT
+          // re-sync on `value` prop updates, so the controlled-vs-uncontrolled
+          // question disappears. BUT the old JedWatson component only pushed
+          // the prop value into CodeMirror when it differed from the doc —
+          // typing kept the caret because React state and buffer converged.
+          // Here updateCode() also runs parseCode -> Blockly -> updateWorkspace
+          // -> (Editor2) setValue; keep this editor a pure input source and do
+          // NOT setState on every keystroke, or any future Controlled switch
+          // (or other re-render feeding `value`) can reset the cursor mid-line.
           onChange={(editor, data, value) => {
             // react-codemirror2 calls back (editor, change, value); the old
             // JedWatson react-codemirror called back (value, change) and
