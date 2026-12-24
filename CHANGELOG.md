@@ -11,7 +11,41 @@ review, browser QA and all decisions remained human-led.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-24
+The Blockly v13 port plus library and repo modernization (MIGRATION.md Phases 2–4),
+developed on branches `phase-2-blockly13`, `phase-3-libraries` and `phase-4-hygiene`.
+
+### Changed
+- **Blockly**: replaced the patched `node-blockly` fork (2017-era bundle) with the
+  official `blockly@^13.5.1`. Compatibility is preserved byte-for-byte against
+  golden-output tests through four new layers: `src/lib/addsub.js` (the fork's
+  AddSub dynamic-input machinery), `src/lib/fork-blocks.js` + `src/lib/fork-msgs.js`
+  (the fork-only lists/maps block families and their i18n), and
+  `src/lib/generator-compat.js` (fork-parity comment emission, blank-line handling
+  and parenthesization in the JavaScript generator).
+- **Editors**: CodeMirror 5 → 6 via `@uiw/react-codemirror`; the legacy imperative
+  `window._BIDE.editor1/2.setValue()` surface is kept behind small CM6 view adapters.
+- **Parser**: acorn 5 → 8; `ecmaVersion: 'latest'` enables modern syntax
+  (top-level await, private fields, optional chaining at parse level). Duplicate
+  top-level function declarations keep working through an eval-semantics parser
+  subclass (they were silently accepted by acorn 5 but are real ES-module errors now).
+- **Dependencies**: `file-saver` ^2, `react-tabs` ^6 (removes the React-18
+  `componentWillReceiveProps` warning).
+- **Pages hosting**: the site keeps serving the committed `build/` folder from
+  `master` at `/BlocksIDE/build/` (MERGE_GUIDE.md §1b Decision B: Option 1 —
+  the CI artifact workflow was evaluated and not adopted); layout CSS retargeted
+  to CodeMirror 6 (`.cm-theme`/`.cm-editor`).
+
 ### Fixed
+- Chrome toolbox drag regression inherited from the v13 swap: the injected facade
+  must be the live engine namespace (`vite.config.mjs` forces blockly's CJS
+  entrypoints); previously detached copies broke `svgResize` and field classes.
+- `svgResize` now receives the workspace argument required by v13.
+- JS editor caret jumped to end-of-document when typing mid-code.
+- Known pre-existing bug characterized during Phase 4 and fixed before release:
+  a file-final trailing comment emitted at an engine-dependent position because
+  walk1 assigned numeric block ids — see the bullet below and the note in
+  `test/golden.test.js`.
 - Adjacent top-level statements no longer swap order in the block canvas after
   typing or pressing "SYNC: JS Editor <- JS Generated" (TODO item). The two var
   blocks in e.g. `var i = 10` / `var b = 20` appeared reversed on screen even
@@ -48,41 +82,7 @@ review, browser QA and all decisions remained human-led.
   the code_paths1 golden drift at its source (the old numeric-id scheme also
   explains MIGRATION.md §3.1's saved-XML id concerns).
 
-## [0.4.0] - 2026-12-21
-The Blockly v13 port plus library and repo modernization (MIGRATION.md Phases 2–4),
-developed on branches `phase-2-blockly13`, `phase-3-libraries` and `phase-4-hygiene`.
-
-### Changed
-- **Blockly**: replaced the patched `node-blockly` fork (2017-era bundle) with the
-  official `blockly@^13.5.1`. Compatibility is preserved byte-for-byte against
-  golden-output tests through four new layers: `src/lib/addsub.js` (the fork's
-  AddSub dynamic-input machinery), `src/lib/fork-blocks.js` + `src/lib/fork-msgs.js`
-  (the fork-only lists/maps block families and their i18n), and
-  `src/lib/generator-compat.js` (fork-parity comment emission, blank-line handling
-  and parenthesization in the JavaScript generator).
-- **Editors**: CodeMirror 5 → 6 via `@uiw/react-codemirror`; the legacy imperative
-  `window._BIDE.editor1/2.setValue()` surface is kept behind small CM6 view adapters.
-- **Parser**: acorn 5 → 8; `ecmaVersion: 'latest'` enables modern syntax
-  (top-level await, private fields, optional chaining at parse level). Duplicate
-  top-level function declarations keep working through an eval-semantics parser
-  subclass (they were silently accepted by acorn 5 but are real ES-module errors now).
-- **Dependencies**: `file-saver` ^2, `react-tabs` ^6 (removes the React-18
-  `componentWillReceiveProps` warning).
-- **Pages hosting**: site is deployed from CI build artifacts instead of the
-  committed folder; layout CSS retargeted to CodeMirror 6 (`.cm-theme`/`.cm-editor`).
-
-### Fixed
-- Chrome toolbox drag regression inherited from the v13 swap: the injected facade
-  must be the live engine namespace (`vite.config.mjs` forces blockly's CJS
-  entrypoints); previously detached copies broke `svgResize` and field classes.
-- `svgResize` now receives the workspace argument required by v13.
-- JS editor caret jumped to end-of-document when typing mid-code.
-- Known pre-existing bug characterized (not fixed): a file-final trailing comment
-  emits at an engine-dependent position because walk1 assigns numeric block ids —
-  see the note in `test/golden.test.js` for the follow-up plan.
-
 ### Removed
-- Committed `build/` output (now `.gitignore`d; Pages deploys via Actions artifact).
 - `snapsvg`, its eve/snapsvg pnpm patches, the `snap-global` shim and the webpack
   `imports-loader` hack (modern Blockly no longer bundles Snap.svg).
 - `acorn-dynamic-import` and `acorn-jsx-walk` (native dynamic import since ES2020;
@@ -95,7 +95,7 @@ developed on branches `phase-2-blockly13`, `phase-3-libraries` and `phase-4-hygi
   generator cases pinning quirks), `test/modern-syntax.test.js` (acorn 8 behavior
   characterization). Golden suite runs in CI so snapshot drift fails builds.
 - GitHub Actions: PR/branch CI (`install --frozen-lockfile` → `vitest run` → build),
-  Pages deploy workflow, Dependabot (npm + actions, monthly).
+  Dependabot (npm + actions, monthly).
 - `PHASE2_PORTING_PLAN.md`: the Phase-2 execution plan kept as an implementation record.
 
 ## [0.3.x] - 2026-12-19 (toolchain groundwork, MIGRATION.md Phases 0–1)
