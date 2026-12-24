@@ -56,6 +56,24 @@ Future improvement options (two tiers):
    .gitignore. Requires deciding the URL layout at that time (likely moving to
    the /BlocksIDE/ root) and updating the vite `base` accordingly.
 
+Tier-2 costs to weigh before switching (checked against GitHub docs, Dec 2026):
+- Money: $0 for a public repo — standard runners and Pages builds are free and
+  unlimited there. Quotas (~$12/mo compute on Free, then ~$0.006 per Linux
+  minute) and the paid-plan requirement for Pages only apply if the repo is
+  ever made private.
+- The URL change is the real cost: artifact contents serve at the site root,
+  so existing /BlocksIDE/build/ bookmarks break unless the old path is
+  preserved (clumsy — it would serve the whole repo tree).
+- More moving parts: the workflow file, its action versions (Dependabot helps),
+  and the Pages source setting must all stay right; if one breaks, deploys
+  stop silently — the site keeps serving the last successful deploy.
+- Plus ~1–3 min deploy latency per push, log-reading when something fails, and
+  dependence on Actions availability (the site itself stays up either way).
+What you gain in return: no repo bloat, stale-bundle drift becomes
+structurally impossible (CI builds from source), clean-room build provenance.
+Net: Tier 1 is the smart first move — it buys the main safety win for free;
+Tier 2 only pays off once repo bloat actually hurts.
+
 Revisit triggers: if the repo visibly bloats from repeated bundle commits, or
 if a stale-bundle incident ever happens.
 
