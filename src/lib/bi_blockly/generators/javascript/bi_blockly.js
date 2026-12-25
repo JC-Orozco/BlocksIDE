@@ -196,6 +196,20 @@ Blockly.JavaScript.forBlock['bi_import_as'] = function(block) {
   return [code, Blockly.JavaScript.ORDER_ATOMIC];
 }
 
+// (b) dynamic import: regenerate `await <argument>` from bi_await.
+Blockly.JavaScript.forBlock['bi_await'] = function(block) {
+  var value_argument = Blockly.JavaScript.valueToCode(block, 'argument', Blockly.JavaScript.ORDER_ATOMIC);
+  var code = 'await '+value_argument;
+  return [code, Blockly.JavaScript.ORDER_ATOMIC];
+}
+
+// (b) dynamic import: regenerate `import(<source>)` from bi_import_dynamic.
+Blockly.JavaScript.forBlock['bi_import_dynamic'] = function(block) {
+  var value_source = Blockly.JavaScript.valueToCode(block, 'source', Blockly.JavaScript.ORDER_ATOMIC);
+  var code = 'import('+value_source+')';
+  return [code, Blockly.JavaScript.ORDER_ATOMIC];
+}
+
 Blockly.JavaScript.forBlock['bi_code_part'] = function(block) {
   var text_code = block.getFieldValue('code');
   var code = text_code;

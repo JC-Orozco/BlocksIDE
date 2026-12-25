@@ -402,6 +402,8 @@ class Blockly1 extends Component {
       <block type="bi_export"></block>
       <block type="bi_import"></block>
       <block type="bi_import_as"></block>
+      <block type="bi_await"></block>
+      <block type="bi_import_dynamic"></block>
       <block type="bi_comment"></block>
     </category>
     <sep></sep>

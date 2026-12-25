@@ -665,7 +665,23 @@ export function walk1(ast, comments, block_loc, options){
   }
   funcs.AwaitExpression = (node, st, c) => {
     if(debug) console.log("AwaitExpression");
-    if (node.argument) c(node.argument, st, "Expression")    
+    // (b) dynamic import: `await` used to be silently DROPPED here (only the
+    // argument was visited), so a round trip of `const x = await import(...)`
+    // lost the await and regenerated un-runnable code. Wrap the argument in a
+    // bi_await value block to preserve it. bi_run() wraps await-containing
+    // generated code in an async IIFE so it stays eval-legal.
+    var block1 = newNode('block', {type:'bi_await'}, '', node);
+    current_node.appendChild(block1);
+    var value1 = newNode('value', {name:'argument'});
+    block1.appendChild(value1);
+    var node1 = current_node;
+    current_node = value1;
+    // await's argument is always a value expression: never visit it as an
+    // expression statement (that would build a statement block in a value
+    // input, which Blockly silently drops).
+    expression_statement = false;
+    if (node.argument) c(node.argument, st, "Expression")
+    current_node = node1;
   }
   funcs.ThrowStatement =
     (node, st, c) => {
@@ -1391,7 +1407,24 @@ export function walk1(ast, comments, block_loc, options){
     block1.appendChild(newNode('field',{name:'NAME'},node.local.name));
     current_node.appendChild(block1);
   } //ignore
-  
+
+  // (b) dynamic import: import(...) is an EXPRESSION (it returns a Promise),
+  // so it becomes a value block (bi_import_dynamic), not a statement like the
+  // static bi_import above. `await import('...')` composes bi_await on top.
+  // NOTE: member chains on the result (import(...).then(...)) are not handled
+  // by funcs.CallExpression yet — that shape surfaces as a b2c_error.
+  funcs.ImportExpression = function(node, st, c){
+    if(debug) console.log("ImportExpression");
+    var block1 = newNode('block', {type:'bi_import_dynamic'}, '', node);
+    current_node.appendChild(block1);
+    var value1 = newNode('value', {name:'source'});
+    block1.appendChild(value1);
+    var node1 = current_node;
+    current_node = value1;
+    c(node.source, st, "Expression");
+    current_node = node1;
+  }
+
   funcs.Identifier = function(node, st, c){
     if(debug) console.log("Identifier "+node.name);
     if(current_call){

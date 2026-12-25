@@ -32,8 +32,26 @@ class Layout1b2 extends Component {
       this.bi_pane1_clear();
       
       // JCOA: Is there a safe eval with debug options?
+      // -> Now INDIRECT eval: (0, eval) runs the generated code in global
+      //    scope (it sees window globals like pane1/console1/SVG, not this
+      //    component's closure) and is minification-safe, which clears the
+      //    rolldown "direct eval" build warning.
+      var code = window._BIDE.blockly_code;
+      // (b) dynamic import: `await` is only legal inside an async function,
+      // but eval runs a script. When the generated code awaits (e.g.
+      // `await import('...')`), wrap it in an async IIFE so it can run. The
+      // heuristic may false-positive on the word "await" inside a string;
+      // wrapping is then merely async, which these snippets tolerate.
+      if (/(^|[^\w$.])await[\s(]/.test(code)) {
+        code = '(async () => {\n' + code + '\n})()';
+      }
       // eslint-disable-next-line
-      eval(window._BIDE.blockly_code)      
+      var result = (0, eval)(code);
+      // The async wrapper hands back a Promise the try/catch cannot see;
+      // surface its rejections in the console like synchronous errors.
+      if (result && typeof result.catch === 'function') {
+        result.catch(function(err){ console.log(err) });
+      }
     }
     catch(err){
       //bi_console1.value += err;
