@@ -354,6 +354,36 @@ Blockly.Blocks['bi_import_as'] = {
   }
 };
 
+// (b) dynamic import: `await <expression>` — a VALUE block (await is an
+// expression), modelled on bi_yield_return. Pairs with bi_import_dynamic so
+// `await import('...')` composes as bi_await(bi_import_dynamic(...)).
+Blockly.Blocks['bi_await'] = {
+  init: function() {
+    this.appendValueInput('argument')
+        .setCheck(null)
+        .appendField('await');
+    this.setOutput(true, null);
+    this.setColour(90);
+    this.setTooltip('await: wait for a Promise (used with import()).');
+    this.setHelpUrl('http://www.example.com/');
+  }
+};
+
+// (b) dynamic import: `import(<source>)` — loads an ES module at runtime by
+// URL and returns a Promise. A VALUE block, unlike the static bi_import
+// statement above.
+Blockly.Blocks['bi_import_dynamic'] = {
+  init: function() {
+    this.appendValueInput('source')
+        .setCheck(null)
+        .appendField('import');
+    this.setOutput(true, null);
+    this.setColour(90);
+    this.setTooltip('import(...): dynamically load an ES module by URL (returns a Promise).');
+    this.setHelpUrl('http://www.example.com/');
+  }
+};
+
 Blockly.Blocks['bi_code_part'] = {
   init: function() {
     this.appendDummyInput()
