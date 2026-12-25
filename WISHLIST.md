@@ -3,6 +3,10 @@ Juan Carlos Orozco WISHLIST:
 - Top blocks should appear connected:
 One note: your WISHLIST entry "Top blocks should appear connected" relates directly to the reorder fix I just made — I solved that by spacing blocks instead of chaining them, because structural stacking changed generated code's blank-line separators and would have rewritten many golden snapshots. If you'd like me to explore making top blocks actually connect into one stack while preserving output, say the word and I'll investigate it as its own task.
 
+- Use a special comment to mark that the following code should be disconnected
+  (otherwise top blocks are connected by default). This is the opt-out for the
+  "Top blocks should appear connected" item above.
+
 Create helper functions for readability. Ex:
 function repeat(times){...}. This requires repeat(times, function(){}). Maybe change this function call so that the anonymous function gets converted to a statment input list.
 Generate this call when adding a repeat block (instead of the for block)

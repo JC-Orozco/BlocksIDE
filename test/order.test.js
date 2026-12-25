@@ -5,6 +5,9 @@
 // to foreign blocks, and top-level y stamps went to the wrong XML children — so trailing
 // comments could lead the output and repeated parses scrambled order. Fixed by using
 // Blockly's genUid ids + monotonic top-level tagging. These tests pin the fixed behavior.
+// Top-level statements are now CHAINED into one connected stack (joinTopBlocks — see
+// WISHLIST "Top blocks should appear connected"), so statement order is pinned via the
+// next chain (chainOf below) rather than via top-block count or y stamps.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -12,55 +15,59 @@ import { newHeadlessWorkspace, normalize } from './helpers/blockly-stack';
 import { parseCode } from '../src/lib/js2blocks.js';
 
 const tops = (ws) => ws.getTopBlocks(true).map((b) => b.type);
+// Top-level statements are chained into one connected stack (joinTopBlocks —
+// see WISHLIST "Top blocks should appear connected"), so there is a SINGLE top
+// block and statement order lives in the next chain, not in getTopBlocks/y.
+const chainOf = (ws) => {
+  const out = [];
+  for (let b = ws.getTopBlocks(true)[0]; b; b = b.getNextBlock()) out.push(b);
+  return out;
+};
 
 describe('statement order through code -> blocks', () => {
   it('preserves declaration order as workspace top-block order', () => {
     const ws = newHeadlessWorkspace();
     parseCode('// one\nvar a = 1;\nvar b = 2;\nvar c = 3;\n');
-    expect(tops(ws)).toEqual(['bi_var', 'bi_var', 'bi_var']);
-    const names = ws.getTopBlocks(true).map((b) => b.getFieldValue('var'));
+    // One connected stack: a single top block, declaration order in the chain.
+    expect(tops(ws)).toEqual(['bi_var']);
+    const names = chainOf(ws).map((b) => b.getFieldValue('var'));
     expect(names).toEqual(['a', 'b', 'c']);
-    // Strictly increasing layout positions keep getTopBlocks(true) deterministic.
-    const ys = ws.getTopBlocks(true).map((b) => b.getRelativeToSurfaceXY().y);
-    expect(ys).toEqual([...ys].sort((x, y) => x - y));
+    // The leading comment stays attached to the first block of the chain.
+    expect(ws.getTopBlocks(true)[0].getCommentText()).toContain('one');
   });
 
-  it('spaces top-level blocks so a live WorkspaceSvg cannot reorder them', () => {
+  it('connects consecutive top-level statements into one stack', () => {
     // Regression for the "SYNC / typing swaps adjacent var statements" report.
-    // The bare headless Workspace applies x/y verbatim, so it never reproduced the
-    // browser symptom; the real cause was overlapping stamps (10px gap vs ~40-50px
-    // block height) letting Blockly's collision re-layout flip position-sort order.
-    // Pin the invariant instead: consecutive top-level statements must be spaced by
-    // more than any single block's rendered height (>100px), and in source order.
+    // The old floating layout spaced top blocks by y (>100px) so a live
+    // WorkspaceSvg could not reposition them; the real cause then was overlapping
+    // stamps letting Blockly's collision re-layout flip position-sort order. With
+    // top blocks chained into one stack there are no floating blocks to
+    // reposition, so adjacency order is structural — pin it via the chain.
     newHeadlessWorkspace();
     parseCode('var i = 10\nvar b = 20\nfor( let index = 0; (index < 5); index++ ){\n  console1.log(index)\n}\n');
     const ws = window.Blockly.getMainWorkspace();
-    const blocks = ws.getTopBlocks(true);
-    const names = blocks.map((b) => b.getFieldValue('var'));
-    // i first, then b, then the loop (no swap).
-    expect(names[0]).toBe('i');
-    expect(names[1]).toBe('b');
-    expect(blocks[2].type).toBe('bi_for');
-    const ys = blocks.map((b) => b.getRelativeToSurfaceXY().y);
-    for (let k = 1; k < ys.length; k++) {
-      // Gap exceeds the tallest plausible single statement block (~90px incl. an
-      // attached value input), so same-x tops can never overlap after load.
-      expect(ys[k] - ys[k - 1]).toBeGreaterThan(100);
-    }
+    // One connected stack, i -> b -> for, in source order (no swap).
+    expect(ws.getTopBlocks(true).length).toBe(1);
+    const chain = chainOf(ws);
+    expect(chain.map((b) => b.type)).toEqual(['bi_var', 'bi_var', 'bi_for']);
+    expect(chain[0].getFieldValue('var')).toBe('i');
+    expect(chain[1].getFieldValue('var')).toBe('b');
   });
 
   it('attaches each comment to the block it precedes', () => {
     const ws = newHeadlessWorkspace();
     parseCode('// first\nvar a = 1;\n// second\nvar b = 2;\n');
-    const [va, vb] = ws.getTopBlocks(true);
-    expect(va.getCommentText()).toContain('first');
-    expect(vb.getCommentText()).toContain('second');
+    const chain = chainOf(ws);
+    expect(chain.length).toBe(2);
+    expect(chain[0].getCommentText()).toContain('first');
+    expect(chain[1].getCommentText()).toContain('second');
   });
 
   it('places the file-final trailing comment after every statement', () => {
     const ws = newHeadlessWorkspace();
     parseCode('var a = 1;\nvar b = 2;\n// trailing\n');
-    expect(tops(ws)).toEqual(['bi_var', 'bi_var', 'bi_comment']);
+    // The trailing comment is the last block of the connected stack.
+    expect(chainOf(ws).map((b) => b.type)).toEqual(['bi_var', 'bi_var', 'bi_comment']);
     // NB: the emitted marker keeps the source comment's leading space ("//  trailing").
     expect(normalize(window._BIDE.blockly_code)).toMatch(/var a[\s\S]*var b[\s\S]*\/\/\s+trailing/);
   });
@@ -76,7 +83,7 @@ describe('statement order through code -> blocks', () => {
     expect(window._BIDE.blockly_code).toBe(first);
     parseCode(src);
     expect(window._BIDE.blockly_code).toBe(first);
-    expect(tops(ws)).toEqual(['bi_var', 'bi_var', 'bi_comment']);
+    expect(chainOf(ws).map((b) => b.type)).toEqual(['bi_var', 'bi_var', 'bi_comment']);
   });
 
   it('round trip is idempotent (no space creep on comments)', () => {
