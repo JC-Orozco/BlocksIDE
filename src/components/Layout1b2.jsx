@@ -32,8 +32,12 @@ class Layout1b2 extends Component {
       this.bi_pane1_clear();
       
       // JCOA: Is there a safe eval with debug options?
+      // -> Now INDIRECT eval: (0, eval) runs the generated code in global
+      //    scope (it sees window globals like pane1/console1/SVG, not this
+      //    component's closure) and is minification-safe, which clears the
+      //    rolldown "direct eval" build warning.
       // eslint-disable-next-line
-      eval(window._BIDE.blockly_code)      
+      (0, eval)(window._BIDE.blockly_code)      
     }
     catch(err){
       //bi_console1.value += err;
