@@ -12,7 +12,23 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   base: '/BlocksIDE/build/',
   plugins: [react()],
-  build: { outDir: 'build' },
+  build: {
+    outDir: 'build',
+    // src/blockly.js reads `core.default` off the `blockly/core` namespace.
+    // The `require` condition in resolve.conditions above routes that import
+    // to the CJS entry, whose module.exports IS the single mutable Blockly
+    // namespace — so the access is correct at runtime. Rolldown's static
+    // export check, however, inspects the ESM entry (blockly.mjs), which has
+    // no `default` export, and emits a false-positive IMPORT_IS_UNDEFINED on
+    // that load-bearing access. Suppress just that warning; every other
+    // warning still flows through to the default handler.
+    rolldownOptions: {
+      onwarn(warning, defaultHandler) {
+        if (warning.code === 'IMPORT_IS_UNDEFINED') return;
+        defaultHandler(warning);
+      },
+    },
+  },
   server: { port: 3000 },
   resolve: {
     // Drop the legacy `jsnext:main`/`jsnext` fields from Vite's default
