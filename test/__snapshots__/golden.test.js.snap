@@ -152,7 +152,6 @@ class Polygon{
     return (this.height * this.width)
   }
 }
-
 class Polygon2{
   constructor(height,width){
     this.height = height
@@ -168,7 +167,6 @@ class Polygon2{
       return (this.height * this.width)
     }
 }
-
 // this.height = 123;
 var Polygon3 = class {
   constructor(height,width){
@@ -183,11 +181,9 @@ var Polygon3 = class {
     return (this.height * this.width)
   }
 }
-
 Polygon2.prototype.calcArea = function (){
   return "new calcArea"
 }
-
 
 class Square extends Polygon{
   calcArea(){
@@ -196,13 +192,11 @@ class Square extends Polygon{
   myStaticFn(){
   }
 }
-
 var t1 = 123"
 `;
 
 exports[`golden fixtures > code_export1.js round-trips to the committed snapshot 1`] = `
 "export   var a = 10
-
 export   var f1 = function (){
     var t1 = 1
   }"
@@ -233,11 +227,8 @@ var f1 = function (a,b,c){
   return ((x + y) + c)
 }
 
-
 var args = [1, 2, 3]
-
 f1(...args)
-
 f1({'a': 2, 'b': 3})"
 `;
 
@@ -249,7 +240,6 @@ exports[`golden fixtures > code_generator1.js round-trips to the committed snaps
     yield index
   }
 }
-
 function* idMaker(){
   var index = 0
   while (true) {
@@ -310,15 +300,12 @@ exports[`golden fixtures > code_if1.js round-trips to the committed snapshot 1`]
 // </statement>
 // </block>
 var x = console.log("yes")
-
 console.log("no")
-
 // var x = console.log("yes");
 // var x = 3;
 if (a == 1) {
   console.log("a==1")
 }
-
 if (a == 1) {
   console.log("a==1")
 } else {
@@ -328,25 +315,19 @@ if (a == 1) {
 
 exports[`golden fixtures > code_import1.js round-trips to the committed snapshot 1`] = `
 "import myLib1 from "MyModule"
-
 import * as myDefault from "MyModule"
-
 import {a as b,c as d,e} from "MyModule""
 `;
 
 exports[`golden fixtures > code_loops1.js round-trips to the committed snapshot 1`] = `
 "++i
-
 for( var i = 0; (i < 10); ++i ){
   var var1 = i
 }
-
 for(let j in [4, 5, 6]){
   var var2 = j
 }
-
 var a = 0
-
 while (a < 3) {
   a += 1
   console1.logln(a)
@@ -392,7 +373,6 @@ exports[`golden fixtures > code_maps1.js round-trips to the committed snapshot 1
 // </block>
 // On the generated code of this the map is including the 0 item as null, the generator should either ignore this 0 case of fix the index on the block mutator definition.
 var map1 = {'a': 1, 'b': "two"}
-
 // This is not yet well handled
 var map2 = {'a': a, 'b': b}"
 `;
@@ -411,17 +391,11 @@ exports[`golden fixtures > code_math1.js round-trips to the committed snapshot 1
 // </value>
 // </block>
 var a = (((1 + 2) + 3) * 4)
-
 var b = ((1 + 2) + 3 * 4)
-
 var i = 0
-
 var j
-
 i = (i + 1)
-
 j = i
-
 //
 
 // //
@@ -434,7 +408,6 @@ j = i
 // ////    </value>
 // ////  </block>
 ++i
-
 j += 10"
 `;
 
@@ -551,7 +524,6 @@ exports[`golden fixtures > code_paths1.js round-trips to the committed snapshot 
 // var z = c.a().b() //.b
 var z = a(b.c, e)
   .d
-
 // var z = a(b,e).d;"
 `;
 
@@ -643,9 +615,7 @@ exports[`golden fixtures > code_switch1.js round-trips to the committed snapshot
 // </next>
 // </block>
 var var1 = "x"
-
 var var2
-
 switch(var1){
 case "a":  var2 = 1
 
@@ -709,9 +679,7 @@ exports[`golden fixtures > code1_a.js round-trips to the committed snapshot 1`] 
 "export   function sum(x,y){
     return (x + y)
   }
-
 export   var pi = 3.141593
-
 export   class Polygon{
     constructor(height,width){
       this.height = height
@@ -728,7 +696,6 @@ export   class Polygon{
 
 exports[`golden fixtures > code1_d.js round-trips to the committed snapshot 1`] = `
 "a.b = b
-
 c = d"
 `;
 
@@ -788,7 +755,6 @@ if (a == 1) {
 } else {
   console.log("a!=1")
 }
-
 // Stack for MemberExpressions and CallExpressions? They use reverse order.
 // MemberExpression node.property.name c Identifier
 // MemberExpression node.property.name b Identifier
@@ -812,7 +778,6 @@ if (a == 1) {
 // </value>
 // </block>
 var x = a.b.c
-
 // MemberExpression node.property.name g Identifier
 // CallExpression node.callee MemberExpression node.arguments Array[0]
 // MemberExpression node.property.name f Identifier
@@ -841,7 +806,6 @@ var x = a.b.c
 var y = d()
   .f()
   .g
-
 // MemberExpression node.property.name d Identifier
 // CallExpression node.callee Identifier a
 // node.arguments[0] MemberExpression node.arguments[0].property.name c
@@ -890,28 +854,22 @@ var y = d()
 // </block>
 var z = a(b.c, e)
   .d
-
 function sum(x,y){
   return (x + y)
 }
-
 var pi = 3.141593
-
 var str1 = "Hello"
-
 var a = function (x,y,z){
   var b = function (u,v){
   }
 
 }
 
-
 function a(x,y,z){
   function b(u,v){
     return (u * v)
   }
 }
-
 // <block type="mm_assignment" id=".#4)6yX{BcN:,ncnvTSM" x="38" y="17">
 // <value name="left">
 // <block type="mm_field_return" id="_p@;bafC78w9=?|h|OGN">

@@ -1698,7 +1698,14 @@ export function parseCode(code){
     };
     ast1 = parser.parse();
     if(debug) console.log(comments)
-    xml1 = walk1(ast1, comments, block_loc);
+    // Top blocks connect into one stack by default (joinTopBlocks). Previously
+    // top-level statements floated as separate x/y-stamped blocks; chaining them
+    // matches normal Blockly usage. Tradeoff (accepted): the blank line between
+    // top-level statements in generated output comes from the floating path's
+    // code.join('\n'), so a chained stack emits a single '\n' — golden snapshots
+    // were regenerated deliberately for this. See WISHLIST "Top blocks should
+    // appear connected".
+    xml1 = walk1(ast1, comments, block_loc, { joinTopBlocks: true });
     //console.log(xml1);
     workspace.clear();
     // Phase 2 (MIGRATION.md §3): domToWorkspace arg order swapped (xml, workspace)

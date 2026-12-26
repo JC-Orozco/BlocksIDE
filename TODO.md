@@ -1,5 +1,7 @@
 Juan Carlos Orozco TODO list:
 
+- Clear warning on pnpm build
+
 - ~~This code when pressing "SYNC: JS Editor <- JS Generated" button reverses the order of var statements~~ — fixed in phase-4-hygiene. Root cause: walk1 stamped consecutive top-level blocks only 10px apart while a rendered block is ~40-50px tall, so in a live WorkspaceSvg they overlapped and Blockly's collision re-layout flipped their position-sort order (headless bare Workspace applies x/y verbatim, which is why tests never caught it). Fix: top-level y stride widened to 200px (STMT_STRIDE) so tops can never overlap; order/content unchanged, all snapshots byte-identical. Pinned by test/order.test.js.
   (Original repro:)
 var i = 10
