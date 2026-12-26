@@ -11,6 +11,46 @@ review, browser QA and all decisions remained human-led.
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-26
+Post-v0.4.0 fixes and features, developed on branches `fix-indirect-eval`
+and `top-blocks-connected` and merged to `master` with `--no-ff`.
+
+### Added
+- **Dynamic `import()`**: two new value blocks in the Advanced js toolbox
+  category — `bi_await` and `bi_import_dynamic`. The parser now preserves
+  top-level `await` (previously silently dropped) and maps `import('...')`
+  to a block; `bi_run()` wraps await-containing generated code in an async
+  IIFE with a `.catch`, so library-loading examples run straight from the
+  editor.
+- **CDN examples**: `examples/svgjs1.js` (SVG.js) and `examples/three1.js`
+  (three.js + OrbitControls) load their libraries at runtime via jsDelivr
+  `+esm` dynamic imports (versions pinned).
+
+### Changed
+- **Top blocks connect**: top-level statements now chain into one connected
+  stack by default (`walk1`'s `joinTopBlocks`, enabled in `parseCode`)
+  instead of floating as separate x/y-stamped blocks. Accepted tradeoff:
+  the blank line between top-level statements in generated output came from
+  the floating path's `code.join('\n')`, so a chained stack emits a single
+  `\n` — golden snapshots were regenerated deliberately after verifying
+  every drift was purely blank-line removal. The structure tests in
+  `order.test.js` now walk the next chain instead of asserting top-block
+  count / y-spacing.
+
+### Fixed
+- **Indirect eval**: generated code runs via `(0, eval)(...)`, clearing the
+  bundler's direct-eval warning.
+- **`examples/BlocklyXML1.js`**: `Blockly.mainWorkspace` →
+  `Blockly.getMainWorkspace()` (the property was removed in Blockly v13).
+
+### Removed
+- Superseded examples: `snapsvg1.js`, `snapsvg2.js`, `BlocklyXML2.js`.
+
+### Docs
+- MERGE_GUIDE.md (as-executed manual steps + Pages source explanation),
+  WISHLIST Pages-deploy strategy note and the special-comment disconnect
+  opt-out idea, TODO post-merge follow-ups.
+
 ## [0.4.0] - 2026-12-24
 The Blockly v13 port plus library and repo modernization (MIGRATION.md Phases 2–4),
 developed on branches `phase-2-blockly13`, `phase-3-libraries` and `phase-4-hygiene`.
