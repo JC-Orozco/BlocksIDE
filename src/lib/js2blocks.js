@@ -929,7 +929,25 @@ export function walk1(ast, comments, block_loc, options){
     current_node.appendChild(block1);
     var node1 = current_node;
     current_node = statement1;
-    c(node.body, st, node.expression ? "ScopeExpression" : "ScopeBody")
+    if (node.expression) {
+      // Concise-body arrow: () => expr is semantically () => { return expr; }.
+      // The chain input holds STATEMENTS, so dispatching the bare expression as
+      // "ScopeExpression" would append a VALUE block (e.g. logic_boolean from
+      // funcs.Literal) into a statement input, and Blockly rejects that with
+      // "Attempt to connect incompatible types." Route the body through
+      // funcs.ReturnStatement instead so it is wrapped in a bi_return statement
+      // block, exactly like the block-body path (ScopeBody -> Statement ->
+      // BlockStatement -> ReturnStatement). The synthesized node only needs
+      // .loc (newNode stamps block_loc from it) and .argument; this mirrors the
+      // fake_last_line_node pattern used for the trailing comment block.
+      c(
+        { type: "ReturnStatement", argument: node.body, loc: node.body.loc },
+        st,
+        "ReturnStatement"
+      )
+    } else {
+      c(node.body, st, "ScopeBody")
+    }
     current_node = node1;
   };
 
