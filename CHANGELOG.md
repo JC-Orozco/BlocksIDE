@@ -3,7 +3,8 @@
 All notable changes to BlocksIDE are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-See [MIGRATION.md](MIGRATION.md) for the full modernization assessment and rationale.
+The modernization assessment and rationale (MIGRATION.md) were retired after the
+migration landed; they remain recoverable from git history.
 
 BlocksIDE was created by Juan Carlos Orozco (Apache 2.0). The v0.4.0 migration
 (Phases 0–4, December 2026) was executed with AI assistance; design direction,
@@ -136,7 +137,7 @@ developed on branches `phase-2-blockly13`, `phase-3-libraries` and `phase-4-hygi
   characterization). Golden suite runs in CI so snapshot drift fails builds.
 - GitHub Actions: PR/branch CI (`install --frozen-lockfile` → `vitest run` → build),
   Dependabot (npm + actions, monthly).
-- `PHASE2_PORTING_PLAN.md`: the Phase-2 execution plan kept as an implementation record.
+- `PHASE2_PORTING_PLAN.md`: the Phase-2 execution plan kept as an implementation record (later retired; recoverable from git history).
 
 ## [0.3.x] - 2026-12-19 (toolchain groundwork, MIGRATION.md Phases 0–1)
 Landed on branch `modernization_2026` (tagged base: `v0.3.23-known-good`) before the

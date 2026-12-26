@@ -4,8 +4,7 @@ How to install, run, and test the app on your machine.
 
 ## Prerequisites
 
-- **Node.js** — verified on **v26.2.0** (Vite 8 requires ≥20.19; see
-  [MIGRATION.md](MIGRATION.md) for the modernization plan)
+- **Node.js** — verified on **v26.2.0** (Vite 8 requires ≥20.19)
 - **pnpm 11** — the package manager of record (`pnpm-lock.yaml` is committed)
 
 ## Install
