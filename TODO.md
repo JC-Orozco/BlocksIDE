@@ -1,5 +1,7 @@
 Juan Carlos Orozco TODO list:
 
+- Clear warning on pnpm build
+
 Layout:
 Fix layout to avoid overflowing the full page.
 Add scrollbar to console1 pane
