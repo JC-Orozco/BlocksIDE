@@ -64,14 +64,23 @@ class Editor1 extends Component {
   };
   render() {
     var style1 = {
-      height: "300px",
+      // Fill the tab panel (a flex column, see App.css .layout1b2 rules)
+      // instead of a fixed 300px, so the editor grows with its pane.
+      flex: "1 1 0",
+      minHeight: 0,
       width: "100%",
       display: "flex",
       padding: "0px",
     };
     return (
       <div style={style1}>
+        {/* @uiw/react-codemirror names its wrapper div "cm-theme-<theme>"
+            (e.g. cm-theme-light), so the .cm-theme layout rules in App.css
+            never matched and the editor collapsed to its content width.
+            Adding the cm-theme class here makes those rules (flex: 1) apply
+            so the editor fills its pane. */}
         <CodeMirror
+          className="cm-theme"
           ref={(c) => { this.cm = c; }}
           value={this.state.code}
           onChange={this.onChangeRef}

@@ -98,3 +98,35 @@ html, body {
   flex: 1;
   margin: 0px;
 }
+
+/* Fill the bottom-right editor pane. react-split-pane gives Layout1b2's pane a
+   flex-determined height (no explicit height), so propagate that height down
+   through the tabs and let the CodeMirror editor fill the pane instead of the
+   old hardcoded 300px. Scoped to .layout1b2 so Tabs1 (the console pane) keeps
+   its existing layout. The .react-tabs / tab-panel rules use a two-class
+   selector because react-tabs.css is imported after this file and its
+   .react-tabs__tab-panel--selected { display: block } would otherwise win. */
+.layout1b2 {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.layout1b2-toolbar {
+  flex: 0 0 auto;
+}
+
+.layout1b2 .react-tabs {
+  flex: 1 1 0;
+  min-height: 0;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.layout1b2 .react-tabs__tab-panel--selected {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}

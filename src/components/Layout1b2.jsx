@@ -60,8 +60,8 @@ class Layout1b2 extends Component {
   }
   render() {
     return (
-      <div>
-        <div>
+      <div className="layout1b2">
+        <div className="layout1b2-toolbar">
           <button onClick={this.copyEd2_Ed1}>SYNC: JS Editor &lt;- JS Generated</button>
           <button onClick={this.bi_run.bind(this)}>RUN: JS Generated</button>
         </div>

@@ -43,14 +43,21 @@ class Editor2 extends Component {
   }
   render() {
     var style1 = {
-      height: "300px",
+      // Fill the tab panel (a flex column, see App.css .layout1b2 rules)
+      // instead of a fixed 300px, so the editor grows with its pane.
+      flex: "1 1 0",
+      minHeight: 0,
       width: "100%",
       display: "flex",
       padding: "0px",
     };
     return (
       <div style={style1}>
+        {/* See Editor1.jsx: the wrapper div is "cm-theme-<theme>", so the
+            cm-theme class is added here to make the App.css flex rules
+            apply and let the editor fill its pane. */}
         <CodeMirror
+          className="cm-theme"
           value={this.state.code}
           onChange={(v) => this.updateCode(v)}
           onCreateEditor={(view) => { this.view = view; }}
