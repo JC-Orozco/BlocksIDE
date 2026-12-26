@@ -1,6 +1,13 @@
 Juan Carlos Orozco TODO list:
 
-- Clear warning on pnpm build
+- ~~Clear warning on pnpm build~~ — done: the IMPORT_IS_UNDEFINED warning was a
+  static-analysis false positive (blockly/core resolves to the CJS entry at
+  runtime, where core.default is the live namespace); suppressed via onwarn in
+  vite.config.mjs. Bundle unchanged, tests 59/59.
+- Chunk-size build warning (~1.8 MB bundle, mostly Blockly): expected and
+  cosmetic, not a defect. Possible fix if it becomes noise: raise
+  `build.chunkSizeWarningLimit` in vite.config.mjs. (Code-splitting Blockly is
+  deliberately avoided — it must stay a single mutable namespace.)
 
 Layout:
 Fix layout to avoid overflowing the full page.

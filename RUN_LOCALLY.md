@@ -49,10 +49,8 @@ To try the production bundle locally: `pnpm dlx serve build`.
 
 ## Expected warnings (all harmless)
 
-- `Some chunks are larger than 500 kB after minification` — the 2017 Blockly bundle
-  is ~1.4 MB; splitting it belongs to Phase 2 (modern Blockly). Cosmetic.
-- `Use of direct eval` — the app's own RUN button (`eval(blockly_code)` in
-  `Layout1b2.jsx`) and Blockly's Closure module loader; both pre-date the migration.
+- `Some chunks are larger than 500 kB after minification` — the bundle is ~1.8 MB,
+  dominated by Blockly; inherent to the library, not a defect. Cosmetic.
 
 ## Node compatibility note
 
