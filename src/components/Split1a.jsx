@@ -22,8 +22,8 @@ class Split1a extends Component {
     return (
       <SplitPane onChange={this.resize} split="horizontal" minSize={300} defaultSize={'75vh'}>
         <Blockly1 />
-        <div>
-          <div>
+        <div className="console-pane">
+          <div className="console-pane-toolbar">
             <span>console1:</span>
             <button onClick={window.console1.clear}>Clear</button>
           </div>

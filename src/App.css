@@ -149,3 +149,23 @@ html, body {
   min-height: 0;
   position: relative;
 }
+
+/* Console pane. Fill the split pane as a flex column and let the console
+   output (#console1) grow and scroll on overflow instead of growing past the
+   pane; the toolbar (label + Clear) stays pinned at the top. */
+.console-pane {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.console-pane-toolbar {
+  flex: 0 0 auto;
+}
+
+#console1 {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
