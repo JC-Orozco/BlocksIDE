@@ -14,6 +14,11 @@ export default defineConfig({
   plugins: [react()],
   build: {
     outDir: 'build',
+    // The bundle is ~1.8 MB (mostly Blockly, which must stay a single mutable
+    // namespace and is deliberately not code-split), so the default 500 kB
+    // chunk-size warning is expected, cosmetic noise. Raise the limit to keep
+    // the build quiet; revisit if the bundle grows past this.
+    chunkSizeWarningLimit: 2000,
     // src/blockly.js reads `core.default` off the `blockly/core` namespace.
     // The `require` condition in resolve.conditions above routes that import
     // to the CJS entry, whose module.exports IS the single mutable Blockly
