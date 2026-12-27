@@ -168,4 +168,10 @@ html, body {
   flex: 1 1 0;
   min-height: 0;
   overflow-y: auto;
+  /* pre-wrap so console1.log output keeps its newlines and indentation
+     (multiline XML etc.) instead of collapsing to a single line. */
+  white-space: pre-wrap;
+  /* monospace so the preserved indentation aligns in columns, matching the
+     browser console's rendering of logged text. */
+  font-family: monospace;
 }

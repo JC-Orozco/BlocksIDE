@@ -36,7 +36,12 @@ class App extends Component {
     window.console1 = {
       log: function(msg){
         if(_BIDE.console1){
-          _BIDE.console1.innerHTML += msg + '<br>' // value += msg + '\n'
+          // Append a text node, not innerHTML: logged text must render
+          // literally so XML/HTML-looking messages keep their < > & instead
+          // of being parsed as markup. #console1 uses white-space: pre-wrap
+          // so embedded newlines and indentation survive, like the browser
+          // console.
+          _BIDE.console1.appendChild(document.createTextNode(String(msg) + '\n'));
         }
       },
       clear: function(){
