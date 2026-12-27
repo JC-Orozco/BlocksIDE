@@ -1,5 +1,7 @@
 Juan Carlos Orozco WISHLIST:
 
+- Add dark - light mode toggle.
+
 Maybe move console1 as another tab after pane1. Place an AI assistant on console1 place.
 
 Add collapse open small tabs to the console1 and pane1 panes? Recommendation
