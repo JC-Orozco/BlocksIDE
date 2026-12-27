@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [master, phase-2-blockly13, phase-3-libraries]
+    branches: [master]
 
 jobs:
   test-build:

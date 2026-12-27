@@ -1,5 +1,7 @@
 Juan Carlos Orozco TODO list:
 
+- CI on github fails on every push?
+
 - ~~Clear warning on pnpm build~~ — done: the IMPORT_IS_UNDEFINED warning was a
   static-analysis false positive (blockly/core resolves to the CJS entry at
   runtime, where core.default is the live namespace); suppressed via onwarn in
@@ -10,7 +12,7 @@ Juan Carlos Orozco TODO list:
   deliberately avoided — it must stay a single mutable namespace.)
 
 Layout:
-Fix layout to avoid overflowing the full page.
+Fix layout to avoid overflowing the full page
 Add scrollbar to console1 pane
 
 - Support comments.

@@ -1,7 +1,10 @@
 Juan Carlos Orozco WISHLIST:
 
-- Top blocks should appear connected:
-One note: your WISHLIST entry "Top blocks should appear connected" relates directly to the reorder fix I just made — I solved that by spacing blocks instead of chaining them, because structural stacking changed generated code's blank-line separators and would have rewritten many golden snapshots. If you'd like me to explore making top blocks actually connect into one stack while preserving output, say the word and I'll investigate it as its own task.
+Maybe move console1 as another tab after pane1. Place an AI assistant on console1 place.
+
+Add collapse open small tabs to the console1 and pane1 panes? Recommendation
+
+Add a block that prints (logs) to console1 (console1.log("Hello")) "Hello" is a shadow block, on Text section below print block or maybe replace print block and add an alert block.
 
 - Use a special comment to mark that the following code should be disconnected
   (otherwise top blocks are connected by default). This is the opt-out for the
