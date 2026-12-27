@@ -2,15 +2,18 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // Phase 1 (MIGRATION.md §4): CRA -> Vite.
-// base mirrors the old CRA "homepage" so the GitHub-Pages folder
-// (/BlocksIDE/build/) keeps working; outDir keeps the build/ folder name.
+// base is the GitHub-Pages site root (/BlocksIDE/): the Pages source is
+// the GitHub Actions artifact (.github/workflows/pages.yml), whose
+// contents are served at the site root, so assets resolve under
+// /BlocksIDE/. outDir keeps the build/ folder name (gitignored; CI
+// builds it from source on every push to master).
 // The `test` block is consumed by Vitest (Vitest extends the Vite config).
 //
 // The file is .mjs (not the .js MIGRATION.md sketches) because Vite 8's
 // native config loader warns about ESM syntax in a .js file loaded as CJS;
 // .mjs is the format Vite itself recommends and Vitest reads it identically.
 export default defineConfig({
-  base: '/BlocksIDE/build/',
+  base: '/BlocksIDE/',
   plugins: [react()],
   build: {
     outDir: 'build',

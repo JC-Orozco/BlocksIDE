@@ -22,8 +22,8 @@ pnpm ≥ 10 blocks dependency postinstall scripts by default; `allowBuilds` in
 pnpm start
 ```
 
-Serves the IDE at **http://localhost:3000/BlocksIDE/build/** with live reload (HMR).
-The `/BlocksIDE/build/` prefix is the production `base` (the GitHub-Pages folder),
+Serves the IDE at **http://localhost:3000/BlocksIDE/** with live reload (HMR).
+The `/BlocksIDE/` prefix is the production `base` (the GitHub-Pages site root),
 so dev and prod resolve assets identically.
 
 ### What to test manually
@@ -37,20 +37,24 @@ so dev and prod resolve assets identically.
 ## Build and test
 
 ```powershell
-pnpm run build   # production bundle into build/ (committed; GitHub Pages serves it)
+pnpm run build   # production bundle into build/ (gitignored; CI publishes it)
 pnpm test        # smoke test suite (Vitest, single run)
 ```
 
 To try the production bundle locally: `pnpm dlx serve build`.
 
-> ⚠️ `pnpm run build` overwrites the committed `build/` folder with a freshly hashed
-> bundle (the lockfile resolves newer in-range versions than the original ad-hoc tree),
-> so expect `build/` to show up in `git status` after every build.
+> Note: `build/` is gitignored — the GitHub Actions workflow
+> (`.github/workflows/pages.yml`) builds it from source on every push to
+> `master` and publishes it to GitHub Pages, so a local build never shows
+> up in `git status`.
 
 ## Expected warnings (all harmless)
 
-- `Some chunks are larger than 500 kB after minification` — the bundle is ~1.8 MB,
-  dominated by Blockly; inherent to the library, not a defect. Cosmetic.
+None at present. The two known-noise items are already silenced in
+`vite.config.mjs`: the ~1.8 MB bundle (dominated by Blockly) is under the
+raised `chunkSizeWarningLimit: 2000`, and the `IMPORT_IS_UNDEFINED`
+static-analysis false positive is suppressed via `onwarn`. Both are
+cosmetic, not defects.
 
 ## Node compatibility note
 

@@ -12,6 +12,16 @@ review, browser QA and all decisions remained human-led.
 
 ## [Unreleased]
 
+### Changed
+- **GitHub Pages deploy switched from branch-based to GitHub Actions
+  artifact** (WISHLIST Tier 2): `build/` is no longer committed (now
+  gitignored); a new `.github/workflows/pages.yml` builds from source on
+  every push to `master` (plus manual `workflow_dispatch`) and publishes
+  the artifact. The site moves to the `/BlocksIDE/` root
+  (https://jc-orozco.github.io/BlocksIDE/), so the Vite `base` and the
+  `package.json` `homepage` follow; existing `/BlocksIDE/build/`
+  bookmarks 404 (accepted). Rollback point: tag `pre-artifact-deploy`.
+
 ## [0.4.1] - 2026-12-26
 Post-v0.4.0 fixes and features, developed on branches `fix-indirect-eval`
 and `top-blocks-connected` and merged to `master` with `--no-ff`.

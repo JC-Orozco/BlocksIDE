@@ -9,7 +9,7 @@ Git repositories for BlocksIDE are available at
  https://github.com/JC-Orozco/BlocksIDE
  
 Try me:
-https://jc-orozco.github.io/BlocksIDE/build/index.html
+https://jc-orozco.github.io/BlocksIDE/
 Works on Chrome, Firefox and Safari. (The June 2026 Chromium toolbox-drag issue #24 was
 fixed in December 2026 — thanks to Han Ming for the diagnosis and fix!)
 
