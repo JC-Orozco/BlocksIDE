@@ -9,9 +9,16 @@ import Header from './Header.jsx'
 class Layout1 extends Component {
   render() {
     return (
-      <div>
+      <div className="layout1">
         <Header />
-        <Split1 />
+        {/* position:relative wrapper: the react-split-pane root is
+            position:absolute with height:100% and no top/bottom, so without a
+            positioned ancestor its height resolves against the viewport while
+            it sits below the header, overflowing the page. This wrapper is the
+            area below the header, so the split fills it exactly. */}
+        <div className="layout1-split">
+          <Split1 />
+        </div>
       </div>
     );
   }

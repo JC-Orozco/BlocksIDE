@@ -130,3 +130,22 @@ html, body {
   display: flex;
   flex-direction: column;
 }
+
+/* Full-viewport layout. The header takes its natural height and the split area
+   fills the remainder. .layout1-split is position:relative so the
+   react-split-pane root (position:absolute; height:100%) resolves against it
+   rather than the viewport, which previously let the split hang 21px (the
+   header height) below the page bottom. overflow:hidden on .layout1 is a
+   safety net so no residual sub-pixel rounding can introduce a page scrollbar. */
+.layout1 {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.layout1-split {
+  flex: 1 1 0;
+  min-height: 0;
+  position: relative;
+}
