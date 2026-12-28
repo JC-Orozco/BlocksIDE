@@ -6,7 +6,7 @@
   "private": true,
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.5",
-    "@uiw/react-codemirror": "^4.25.14",
+    "@uiw/react-codemirror": "^4.25.15",
     "acorn": "^8.19.2",
     "blockly": "^13.0.0",
     "file-saver": "^2.0.5",
