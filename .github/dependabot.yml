@@ -1,6 +1,6 @@
 # Dependabot configuration for BlocksIDE.
 #
-# Policy (general advice in GITHUB.md, untracked):
+# Policy (general advice summarized in README.md, "Dependencies"):
 # - Routine updates: monthly, pinned to 09:00 America/Mexico_City (monthly
 #   runs on the first day of the month; the `day` key is weekly-only).
 # - Security updates are NOT affected by the schedule, cooldown, or the

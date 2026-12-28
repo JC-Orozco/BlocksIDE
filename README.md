@@ -26,3 +26,19 @@ See the License for the specific language governing permissions and
 limitations under the License.
 
 Uses other open source components like Blockly and acornjs
+
+## Dependencies
+
+Dependabot manages updates (`.github/dependabot.yml`): monthly checks pinned
+to 09:00 America/Mexico_City, a 3-day cooldown, and grouped PRs (dev tools,
+react, codemirror, GitHub Actions); blockly and friends stay ungrouped so a
+risky major is never hidden inside a bundle. Security updates open immediately
+and are never grouped or delayed. Merging is manual triage, never without
+green CI: security updates first, patches fast, minors checked against release
+notes, majors read for breaking changes — a Blockly major also needs the
+export/namespace hacks in vite.config.mjs re-verified and the golden snapshots
+checked for drift (investigate drift; never regenerate snapshots to make tests
+pass). For a temporarily broken version, close the PR or ignore just that
+range; avoid permanent `ignore` blocks. `@dependabot rebase` and
+`@dependabot recreate` refresh a stale PR. Repo-specific risk notes live as
+comments in `.github/dependabot.yml`.
