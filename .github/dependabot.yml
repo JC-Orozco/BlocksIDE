@@ -1,11 +1,77 @@
+# Dependabot configuration for BlocksIDE.
+#
+# Policy (general advice in GITHUB.md, untracked):
+# - Routine updates: monthly, pinned to 09:00 America/Mexico_City (monthly
+#   runs on the first day of the month; the `day` key is weekly-only).
+# - Security updates are NOT affected by the schedule, cooldown, or the
+#   `applies-to: version-updates` groups below: vulnerability disclosures
+#   still open PRs immediately.
+# - Cooldown: GitHub already applies a 3-day default to version updates; the
+#   explicit block documents it and guards against the default changing.
+# - No permanent `ignore` blocks, by policy: a temporarily broken version is
+#   handled by closing the PR or ignoring just that range, not by banning the
+#   package forever.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: "/"
     schedule:
       interval: monthly
+      time: "09:00"
+      timezone: America/Mexico_City
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 3
+    # Grouped sets review as one PR each. Deliberately UNGROUPED: blockly,
+    # acorn, file-saver, react-split-pane, react-tabs — read the triage
+    # notes at the bottom of this file before merging any of their majors.
+    groups:
+      dev-tools:
+        applies-to: version-updates
+        patterns:
+          - "vite"
+          - "vitest"
+          - "jsdom"
+          - "serve"
+          - "@vitejs/*"
+      react:
+        applies-to: version-updates
+        patterns:
+          - "react"
+          - "react-dom"
+      codemirror:
+        applies-to: version-updates
+        patterns:
+          - "@codemirror/*"
+          - "@uiw/*"
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: monthly
+      time: "09:00"
+      timezone: America/Mexico_City
+    open-pull-requests-limit: 5
+    groups:
+      actions:
+        applies-to: version-updates
+        patterns:
+          - "*"
+
+# Triage notes for this repo (which updates are risky and why):
+# - blockly: the codebase carries load-bearing hacks around blockly's package
+#   exports (resolve.conditions ['require', 'import', 'default'] in
+#   vite.config.mjs, the core.default single-mutable-namespace access in
+#   src/blockly.js). A major bump needs those re-verified by hand, not just
+#   green CI. Golden snapshots can also flip on any Blockly change (XML
+#   attribute drift): investigate the drift, never regenerate to make tests
+#   pass.
+# - vite: majors may move or drop config keys we rely on
+#   (build.rolldownOptions.onwarn, build.chunkSizeWarningLimit).
+# - pnpm: if a bumped dep adds a postinstall script, pnpm >= 10 blocks it and
+#   CI's `pnpm install --frozen-lockfile` fails; the fix is adding it to
+#   allowBuilds in pnpm-workspace.yaml, not ignoring the package.
+# - react-split-pane: old (0.1.x) and effectively unmaintained; expect
+#   silence and treat any major with suspicion.
+# - Merge policy: manual triage only (no auto-merge). Never merge a
+#   Dependabot PR without green CI (ci.yml runs tests + build on every
+#   pull_request).

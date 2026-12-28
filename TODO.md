@@ -1,5 +1,14 @@
 Juan Carlos Orozco TODO list:
 
+Manual steps for the Dependabot tuning (do these AFTER you push):
+- [ ] Verify Dependabot alerts and security updates are enabled:
+      repo Settings -> Code security & analysis. Security PRs open
+      immediately on disclosure; they are unaffected by the
+      schedule/cooldown in .github/dependabot.yml
+- [ ] Triage rules for risky updates (blockly majors, golden-snapshot
+      drift, pnpm allowBuilds, manual-merge policy) live as comments
+      in .github/dependabot.yml
+
 - Support comments.
 
 - Add Load and Save
