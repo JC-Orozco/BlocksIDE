@@ -1,13 +1,20 @@
 Juan Carlos Orozco TODO list:
 
-Manual steps for the Dependabot tuning (do these AFTER you push):
-- [ ] Verify Dependabot alerts and security updates are enabled:
-      repo Settings -> Code security & analysis. Security PRs open
-      immediately on disclosure; they are unaffected by the
-      schedule/cooldown in .github/dependabot.yml
-- [ ] Triage rules for risky updates (blockly majors, golden-snapshot
-      drift, pnpm allowBuilds, manual-merge policy) live as comments
-      in .github/dependabot.yml
+Manual steps for the open Dependabot PRs (triaged 2026-12-28):
+- [ ] Merge #30: @uiw/react-codemirror 4.25.14 -> 4.25.15 (patch, CI green)
+- [ ] Merge #36: dev-tools group, @vitejs/plugin-react 6.3.1 -> 6.4.0 and
+      vite 8.4.4 -> 8.4.5 (minor+patch, CI green; the green build proves
+      the vite config keys we rely on still exist)
+- [ ] Merge #34: react + react-dom 18.3.1 -> 19.3.1 (major; browser QA
+      passed: app mounts, workspace + 2 blocks, zero console errors or
+      exceptions in a headless-Chrome production-build run)
+- [ ] Merge #35: actions group, 6 updates (CI green), then watch the first
+      Pages deploy run — those actions only execute on push to master;
+      rollback is a revert
+- [ ] Close #33: react-split-pane 0.1.92 -> 3.3.0 (major, CI red; package
+      is unmaintained — adopting 3.x is a migration project, not a bump)
+- [ ] Merge the npm PRs sequentially (#30 -> #36 -> #34); comment
+      `@dependabot rebase` on whichever goes stale after each merge
 
 - Support comments.
 
