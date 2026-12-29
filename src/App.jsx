@@ -7,73 +7,40 @@ import './App.css';
 import 'react-tabs/style/react-tabs.css';
 import Layout1 from './components/Layout1.jsx';
 import Blockly from './blockly';
+import { IDEProvider } from './ide/context.jsx';
+import { createAppIDE } from './ide/app-ide.js';
+import { registerBuiltinPanes } from './panes.js';
 
+// Phase 0 (MODULARIZATION.md §6): the IDE instance replaces the old
+// window._BIDE bootstrap. It is created by the entry point (index.jsx) and
+// passed in as a prop; the fallbacks keep <App /> usable standalone (and in
+// tests). window._BIDE / window.console1 / window.Blockly remain as shims
+// during the transition (see ide/ide.js installWindowShims).
 class App extends Component {
+  constructor(props) {
+    super(props);
+    this.ide = props.ide || window._BIDE || createAppIDE();
+    // Built-in panes (console1, pane1, help, JS Editor, JS Generated) are
+    // registered here, not in the engine: they are app UI. register() is
+    // id-keyed, so re-registration is a safe no-op.
+    registerBuiltinPanes(this.ide);
+  }
   // React 18: renamed from componentWillMount; identical timing (MIGRATION.md §2.3 item 2).
   UNSAFE_componentWillMount(){
-    // Global scope
+    // Global scope (legacy shims; the IDE itself lives in this.ide / context)
     window.Blockly = Blockly
-
-    window._BIDE = {}
-    let _BIDE = window._BIDE
-    _BIDE.b2c_error = false
-    _BIDE.code = 'var i=10'
-    
-    _BIDE.resize = {}
-    _BIDE.resize.callbackList = []
-    _BIDE.resize.addCallback = function(callback){
-        _BIDE.resize.callbackList.push(callback)  
-      }
-    _BIDE.resize.resize = function(){
-      // console.log("Resize")
-      _BIDE.resize.callbackList.forEach(function(cb) {
-        cb()
-      })
-    }
-    _BIDE.blockly_code = ""
-    _BIDE.code_prev = ""
-    
-    window.console1 = {
-      log: function(msg){
-        if(_BIDE.console1){
-          // Append a text node, not innerHTML: logged text must render
-          // literally so XML/HTML-looking messages keep their < > & instead
-          // of being parsed as markup. #console1 uses white-space: pre-wrap
-          // so embedded newlines and indentation survive, like the browser
-          // console.
-          _BIDE.console1.appendChild(document.createTextNode(String(msg) + '\n'));
-        }
-      },
-      clear: function(){
-        if(_BIDE.console1){
-          _BIDE.console1.innerHTML = '' // value = ''
-        }
-      }
-    }
-    window._BIDE.updateWorkspace = function(e){
-      let Blockly = window.Blockly
-      // Set this on a getCode function
-      //if(!window._BIDE.b2c_error){
-        let blockly_code = Blockly.JavaScript.workspaceToCode(Blockly.getMainWorkspace());
-        window._BIDE.blockly_code = blockly_code;
-        try{
-          window._BIDE.editor2.setValue(blockly_code)
-        }
-        catch(e){
-          // editor2 not opened yet.
-        }
-      //}
-    }
-
+    window._BIDE = this.ide
   }
   componentDidMount() {
-    window.addEventListener('resize', window._BIDE.resize.resize, false)
-    window._BIDE.resize.resize()
+    window.addEventListener('resize', this.ide.resize.resize, false)
+    this.ide.resize.resize()
     //Blockly.svgResize(Blockly.workspace);
   }
   render() {
     return (
-      <Layout1 />
+      <IDEProvider ide={this.ide}>
+        <Layout1 />
+      </IDEProvider>
     );
   }
 }

@@ -6,35 +6,43 @@ import React, { Component } from 'react';
 
 // Phase 3 (MIGRATION.md §6.1 item 2): react-codemirror2 / CodeMirror 5 ->
 // @uiw/react-codemirror (CodeMirror 6). The component is fully controlled via
-// `value` + `onChange(string)`; no editorDidMount exists, so `_BIDE.editor1`
+// `value` + `onChange(string)`; no editorDidMount exists, so `ide.editor1`
 // keeps its legacy shape through a small imperative adapter: .setValue(text)
 // dispatches a document replace and focuses, mirroring the old CM5 API used
-// by Header.jsx / Layout1b2.jsx.
+// by the file adapter / Layout1b2.
+//
+// Phase 0 (MODULARIZATION.md §6 items 1/6): the code pipeline goes through the
+// IDE instance (ide.setCode / ide.parseCode) instead of window._BIDE and a
+// direct js2blocks import; the converter itself is an optional feature owned
+// by the javascript target.
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 
-import { parseCode } from '../lib/js2blocks.js';
+import { IDEContext } from '../ide/context.jsx';
 
 class Editor1 extends Component {
+  static contextType = IDEContext;
   constructor() {
     super();
     this.state = {
-      code: window._BIDE.code
+      code: (this.context || window._BIDE).code
     };
   }
   updateCode(newCode) {
     // No setState on keystrokes (see Phase-2 caret fix): UnControlled kept its
     // own buffer; here the component is controlled but state updates only what
     // the pipeline needs, keeping typing cheap.
-    window._BIDE.code = newCode
-    parseCode(newCode)
-    window._BIDE.code_prev = window._BIDE.code;
+    const ide = this.context || window._BIDE;
+    ide.setCode(newCode)
+    ide.parseCode(newCode)
+    ide.code_prev = ide.code;
   }
   componentDidMount() {
-    // Legacy imperative surface: window._BIDE.editor1.setValue(...) callers
-    // (Header file-load, Layout1b2 run-button echo). Adapter over CM6 view.
+    const ide = this.context || window._BIDE;
+    // Legacy imperative surface: ide.editor1.setValue(...) callers
+    // (file adapter load, Layout1b2 run-button echo). Adapter over CM6 view.
     const host = this;
-    window._BIDE.editor1 = {
+    ide.editor1 = {
       get view() {
         return host.cm && host.cm.view;
       },
@@ -51,9 +59,9 @@ class Editor1 extends Component {
       },
     };
     // Check if old code == new code do not execute. Save old code
-    if (window._BIDE.code_prev !== this.state.code) {
-      parseCode(this.state.code)
-      window._BIDE.code_prev = window._BIDE.code;
+    if (ide.code_prev !== this.state.code) {
+      ide.parseCode(this.state.code)
+      ide.code_prev = ide.code;
     }
   }
   onChangeRef = (value) => {

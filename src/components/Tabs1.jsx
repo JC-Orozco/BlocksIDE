@@ -4,79 +4,40 @@
 
 import React, { Component } from 'react';
 import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
+import { IDEContext } from '../ide/context.jsx';
 
-//var tabs1_this;
+// Phase 0 (MODULARIZATION.md §6 item 5): the output tabs are rendered from
+// the pane registry (area 'output'; built-ins: pane1, help). <Tab/> and
+// <TabPanel/> are tied together by order, so both lists come from the same
+// sorted pane list. The pane1/svg1 legacy globals moved to OutputPane1.
 class Tabs1 extends Component {
+  static contextType = IDEContext;
   constructor() {
     super();
-    //tabs1_this = this;
     this.state = { tabIndex: 0 };
   }
   handleSelect(index, last) {
     // Debug noise removed (Phase 3; MIGRATION.md §4 step 6 leftovers).
     this.setState({ tabIndex: index });
   }
-  componentDidMount() {
-    //window._BIDE.pane1 = this.pane1
-    window.pane1 = this.pane1
-    window.svg1 = this.svg1
-  }
   render() {
-    var pane1Style = {
-      height: '300px' // '100%'
-    }
+    const ide = this.context || window._BIDE;
+    const panes = ide.registries.panes.list('output');
     return (
-      <Tabs onSelect={this.handleSelect.bind(this)}
-        //selectedIndex={2}
-        >
-
-        {/*
-          <TabList/> is a composite component and is the container for the <Tab/>s.
-        */}
-
+      <Tabs onSelect={this.handleSelect.bind(this)}>
         <TabList>
-
-          {/*
-            <Tab/> is the actual tab component that users will interact with.
-
-            Selecting a tab can be done by either clicking with the mouse,
-            or by using the keyboard tab to give focus then navigating with
-            the arrow keys (right/down to select tab to the right of selected,
-            left/up to select tab to the left of selected).
-
-            The content of the <Tab/> (this.props.children) will be shown as the label.
-          */}
-
-          <Tab>pane1</Tab>
-          <Tab>help</Tab>
+          {panes.map((pane) => (
+            <Tab key={pane.id}>{pane.title}</Tab>
+          ))}
         </TabList>
-
-        {/*
-          <TabPanel/> is the content for the tab.
-
-          There should be an equal number of <Tab/> and <TabPanel/> components.
-          <Tab/> and <TabPanel/> components are tied together by the order in
-          which they appear. The first (index 0) <Tab/> will be associated with
-          the <TabPanel/> of the same index. When you run this example with
-          `selectedIndex` equal to 0, the tab with the label "Foo" will be selected
-          and the content shown will be "Hello from Foo".
-
-          As with <Tab/> the content of <TabPanel/> will be shown as the content.
-        */}
-
-        <TabPanel>
-          <div id='pane1' style={pane1Style} ref={ref => this.pane1 = ref}>
-
-            {/*
-            <svg id='svg' style={pane1Style} ref={ref => this.svg1 = ref}>
-            </svg>
-            */}
-
-          </div>
-        </TabPanel>
-        <TabPanel>
-          <h2>Help place holder.</h2>
-        </TabPanel>
+        {panes.map((pane) => {
+          const Pane = pane.component;
+          return (
+            <TabPanel key={pane.id}>
+              <Pane />
+            </TabPanel>
+          );
+        })}
       </Tabs>
     );
   }

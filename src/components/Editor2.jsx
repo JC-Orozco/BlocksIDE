@@ -6,16 +6,24 @@ import React, { Component } from 'react';
 
 // Phase 3 (MIGRATION.md §6.1 item 2): react-codemirror2 / CodeMirror 5 ->
 // @uiw/react-codemirror (CodeMirror 6). Controlled `value` + `onChange(string)`;
-// the legacy window._BIDE.editor2.setValue() caller (App.jsx updateWorkspace)
-// is served by a CM6 view adapter captured via onCreateEditor.
+// the legacy ide.editor2.setValue() caller (ide.updateWorkspace) is served by
+// a CM6 view adapter captured via onCreateEditor.
+//
+// Phase 0 (MODULARIZATION.md §6 item 1): the IDE instance replaces
+// window._BIDE; the 'Read Only' label that Tabs2 used to render above this
+// editor moved here, so the pane registry owns the whole panel content (the
+// fragment keeps the DOM identical: label div + editor div as panel children).
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 
+import { IDEContext } from '../ide/context.jsx';
+
 class Editor2 extends Component {
+  static contextType = IDEContext;
   constructor() {
     super();
     this.state = {
-      code: window._BIDE.blockly_code,
+      code: (this.context || window._BIDE).blockly_code,
     };
     this.view = null;
   }
@@ -25,9 +33,10 @@ class Editor2 extends Component {
       });
   }
   componentDidMount() {
-    // Legacy imperative surface for App.jsx: window._BIDE.editor2.setValue(...)
+    const ide = this.context || window._BIDE;
+    // Legacy imperative surface: ide.editor2.setValue(...) (ide.updateWorkspace)
     const host = this;
-    window._BIDE.editor2 = {
+    ide.editor2 = {
       get view() {
         return host.view;
       },
@@ -52,20 +61,23 @@ class Editor2 extends Component {
       padding: "0px",
     };
     return (
-      <div style={style1}>
-        {/* See Editor1.jsx: the wrapper div is "cm-theme-<theme>", so the
-            cm-theme class is added here to make the App.css flex rules
-            apply and let the editor fill its pane. */}
-        <CodeMirror
-          className="cm-theme"
-          value={this.state.code}
-          onChange={(v) => this.updateCode(v)}
-          onCreateEditor={(view) => { this.view = view; }}
-          editable={false}
-          height="100%"
-          extensions={[javascript()]}
-        />
-      </div>
+      <>
+        <div>Read Only</div>
+        <div style={style1}>
+          {/* See Editor1.jsx: the wrapper div is "cm-theme-<theme>", so the
+              cm-theme class is added here to make the App.css flex rules
+              apply and let the editor fill its pane. */}
+          <CodeMirror
+            className="cm-theme"
+            value={this.state.code}
+            onChange={(v) => this.updateCode(v)}
+            onCreateEditor={(view) => { this.view = view; }}
+            editable={false}
+            height="100%"
+            extensions={[javascript()]}
+          />
+        </div>
+      </>
     );
   }
 }

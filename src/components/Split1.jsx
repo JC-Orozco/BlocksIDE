@@ -7,12 +7,16 @@ import React, { Component } from 'react';
 import SplitPane from "react-split-pane";
 import Split1a from './Split1a.jsx';
 import Split1b from './Split1b.jsx';
+import { IDEContext } from '../ide/context.jsx';
 
+// Phase 0 (MODULARIZATION.md §6 item 1): the IDE instance replaces
+// window._BIDE (the resize callback comes from the instance).
 class Split1 extends Component {
+  static contextType = IDEContext;
   resize() {
     //console.log("Split resize")
     try{
-      window._BIDE.resize.resize()
+      (this.context || window._BIDE).resize.resize()
     } catch(err) {
       console.log(err)
     }

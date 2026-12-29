@@ -2,58 +2,57 @@
 // Licensed under the Apache License, Version 2.0 (the "License");
 // https://github.com/JC-Orozco/BlocksIDE
 
-import React, { Component } from 'react'
-import { saveAs } from 'file-saver'
-import { parseCode } from '../lib/js2blocks.js'
-import { version } from '../version.json'
+import React, { Component } from 'react';
+import { version } from '../version.json';
+import { IDEContext } from '../ide/context.jsx';
 
+// Phase 0 (MODULARIZATION.md §6 item 4): open/save go through the file
+// adapter registry instead of hardcoded .js handling. The javascript target
+// registers the default adapter (ide/targets/javascript.js); a pack targeting
+// another language registers its own (extensions, accept, save, open).
 class Header extends Component {
-  //  constructor() {
-  //    super()
-  //    console.log(version)
-  //    this.version = version
-  //  }
-  //  componentWillMount(){    
-  //  }
+  // Phase 0: the IDE instance replaces window._BIDE.
+  static contextType = IDEContext;
   save() {
     // Debug console noise removed (Phase 3 pass over §4 step 6 leftovers).
-    var blob = new Blob([window._BIDE.code], {
-        type : 'text/plain'
-      });
-    saveAs(blob, 'script1.js');
+    const ide = this.context || window._BIDE;
+    const adapter = ide.registries.files.active;
+    if (adapter) adapter.save(ide);
   }
   saveGen() {
-    var blob = new Blob([window._BIDE.blockly_code], {
-        type : 'text/plain'
-      });
-    saveAs(blob, 'script1.js');
+    const ide = this.context || window._BIDE;
+    const adapter = ide.registries.files.active;
+    if (adapter && adapter.saveGenerated) adapter.saveGenerated(ide);
   }
   open() {
     var openFile = document.getElementById('open-js-file');
     openFile.click()
     //this.openFileInput.click()
   }
-  openjs(event) {
+  // Arrow property: addEventListener below does not bind `this` (the old
+  // method worked only because it touched window._BIDE, never this).
+  openjs = (event) => {
+    const ide = this.context || window._BIDE;
+    const adapter = ide.registries.files.active;
     var input = event.target;
     var reader = new FileReader();
     reader.onload = function(){
-      window._BIDE.code = reader.result
-      window._BIDE.editor1.setValue(reader.result);
-      
-      parseCode(reader.result)
-      window._BIDE.code_prev = window._BIDE.code
+      if (adapter) adapter.open(ide, reader.result, input.files[0]);
     }
     reader.readAsText(input.files[0]);
-  }
+  };
   componentDidMount() {
     var openFile = document.getElementById('open-js-file');
     openFile.addEventListener('change', this.openjs, false);
     //this.openFileInput.addEventListener('change', this.openjs, false);
   }
   render() {
+    const ide = this.context || window._BIDE;
+    const adapter = ide.registries.files.active;
+    const accept = adapter && adapter.accept ? adapter.accept : '.js';
     return (
       <div>
-        <input id="open-js-file" type="file" name="openjsfile" accept='.js' style={{display: "none"}} ref={ref => this.openFileInput = ref} />
+        <input id="open-js-file" type="file" name="openjsfile" accept={accept} style={{display: "none"}} ref={ref => this.openFileInput = ref} />
         <button onClick={this.open}>Open</button>
         <button onClick={this.saveGen}>Save JS Generated</button>
         <button onClick={this.save}>Save JS Editor</button>

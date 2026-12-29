@@ -12,7 +12,26 @@ review, browser QA and all decisions remained human-led.
 
 ## [Unreleased]
 
+### Added
+- **Phase 0 modularization** (MODULARIZATION.md §6, branch
+  `phase0-modularization`): an IDE instance (`src/ide/`) replaces the
+  `window._BIDE` bootstrap — one object with an event bus, five extension
+  registries (toolbox / generators / converters / files / panes) and the
+  legacy state shape kept verbatim. `window._BIDE` / `window.console1` /
+  `window.Blockly` remain as shims during the transition. The javascript
+  target (`src/ide/targets/`) owns the toolbox fragment, the generator
+  namespace slot, the js2blocks converter and the .js file adapter — a
+  python target or a MakerSCAD block pack registers the same way; js2blocks
+  is now an optional feature (the core no longer imports it). Built-in panes
+  (console1, pane1, help, JS Editor, JS Generated) render from the pane
+  registry, so a pack can add a "3D view" pane without touching the layout.
+
 ### Changed
+- **Components consume the IDE through React context** (`IDEContext`)
+  instead of reaching for globals; the toolbox is assembled from the toolbox
+  registry instead of one hardcoded XML string; open/save go through the
+  file adapter registry; the output/editor tabs render from the pane
+  registry.
 - **GitHub Pages deploy switched from branch-based to GitHub Actions
   artifact** (WISHLIST Tier 2): `build/` is no longer committed (now
   gitignored); a new `.github/workflows/pages.yml` builds from source on
