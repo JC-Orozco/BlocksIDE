@@ -18,11 +18,18 @@
 //                    optional feature: no converter registered -> no-op)
 //   ide.language     the active target's language ('javascript', ...)
 //
-// The instance is created before React mounts (index.jsx) and provided to the
-// component tree through React context (see ./context.jsx).
+// Phase 1 (code pane integration) adds the code -> blocks propagation
+// controls: ide.syncMode, ide.scheduleSync() and ide.syncBlocks().
+//
+// The instance is created before React mounts (index.jsx) and provided to
+// the component tree through React context (see ./context.jsx).
 
 import { createBus } from './bus.js';
 import { createRegistries } from './registries.js';
+
+// Phase 1: debounce for the 'live' code -> blocks propagation. Exported so
+// the tests can advance the exact window.
+export const SYNC_DEBOUNCE_MS = 300;
 
 /**
  * Create a bare IDE instance (engine only: no target, no window shims).
@@ -44,6 +51,21 @@ export function createIDE() {
     bus: createBus(),
     registries: createRegistries(),
     language: null,
+
+    // --- Phase 1 (code pane integration): code -> blocks propagation ---
+    // syncMode decides when typed code is pushed into blocks:
+    //   'live'             schedule a parse+regenerate shortly after each
+    //                      code change (debounced, SYNC_DEBOUNCE_MS);
+    //   'on-blocks-select' ignore typing; the Blocks pane (Blockly1) calls
+    //                      syncBlocks() when it gets focus or a click.
+    // The reverse direction (blocks -> code) is always live: the workspace
+    // change listener runs updateWorkspace() in both modes.
+    syncMode: 'live',
+    _syncTimer: null,
+    // Set while syncBlocks() runs: the workspace change events the parse
+    // triggers must not rewrite the merged code pane (the user's document
+    // IS the source; only genuine block edits regenerate it).
+    _parsing: false,
 
     // Console API. window.console1 shims this object; the DOM node it writes
     // to is ide.console1 (set by the console pane on mount).
@@ -79,6 +101,38 @@ export function createIDE() {
       },
     },
 
+    /**
+     * Debounced code -> blocks propagation. No-op outside 'live' mode; the
+     * mode is re-checked when the debounce fires, so switching modes while a
+     * sync is pending cancels it.
+     */
+    scheduleSync() {
+      if (ide.syncMode !== 'live') return;
+      if (ide._syncTimer) clearTimeout(ide._syncTimer);
+      ide._syncTimer = setTimeout(function () {
+        ide._syncTimer = null;
+        if (ide.syncMode === 'live') ide.syncBlocks();
+      }, SYNC_DEBOUNCE_MS);
+    },
+
+    /**
+     * Push the current code into blocks and regenerate (idempotent): the
+     * 'on-blocks-select' path (Blockly1) and the 'live' debounce both end
+     * here. The _parsing guard spans the whole call so the regeneration the
+     * parse triggers does not rewrite the merged code pane. Returns the
+     * regenerated code.
+     */
+    syncBlocks() {
+      ide._parsing = true;
+      try {
+        ide.parseCode(ide.code);
+        ide.updateWorkspace();
+      } finally {
+        ide._parsing = false;
+      }
+      return ide.blockly_code;
+    },
+
     // Blockly workspace -> generated code (legacy window._BIDE.updateWorkspace,
     // wired as the workspace change listener in components/Blockly1.jsx).
     // The active generator's `namespace` names the Blockly slot that emits
@@ -95,6 +149,11 @@ export function createIDE() {
       );
       ide.blockly_code = blockly_code;
       ide.bus.emit('blocks:changed', { code: blockly_code });
+      // Phase 1: skip the pane rewrite when the regeneration came from our
+      // own parse (syncBlocks): the merged code pane must not be stomped
+      // with round-tripped output while the user's document is the source.
+      // Genuine block edits (drags) still regenerate it live.
+      if (ide._parsing) return;
       try {
         ide.editor2.setValue(blockly_code);
       } catch (e) {

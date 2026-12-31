@@ -7,9 +7,11 @@ import { Tab, Tabs, TabList, TabPanel } from 'react-tabs';
 import { IDEContext } from '../ide/context.jsx';
 
 // Phase 0 (MODULARIZATION.md §6 item 5): the editor tabs are rendered from
-// the pane registry (area 'editors'; built-ins: js-editor, js-generated).
+// the pane registry (area 'editors'; built-in: code — the merged pane of
+// Phase 1, which replaced the js-editor + js-generated tabs).
 // <Tab/> and <TabPanel/> are tied together by order, so both lists come from
-// the same sorted pane list. The 'Read Only' label moved into Editor2.
+// the same sorted pane list. The pane is editable; the old read-only
+// 'JS Generated' tab no longer exists.
 class Tabs2 extends Component {
   static contextType = IDEContext;
   constructor() {

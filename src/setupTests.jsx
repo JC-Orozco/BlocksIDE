@@ -89,7 +89,8 @@ vi.mock('./blockly', () => {
   };
 });
 
-// 2) Editor1/Editor2 mount @uiw/react-codemirror (Phase 3; CodeMirror 6).
+// 2) CodePane (Phase 1 merged code pane; formerly Editor1/Editor2) mounts
+//    @uiw/react-codemirror (Phase 3; CodeMirror 6).
 //    CodeMirror measures text via APIs jsdom doesn't implement, so the
 //    third-party editor is stubbed. The components capture the CM6 view through
 //    onCreateEditor and expose the legacy window._BIDE.editorN.setValue() shape

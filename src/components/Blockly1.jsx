@@ -85,6 +85,21 @@ class Blockly1 extends Component {
     ide.resize.addCallback(onresize)
     onresize();
     Blockly.svgResize(workspace);
+    // Phase 1 (code pane integration): in 'on-blocks-select' mode typed code
+    // waits there; selecting/focusing the Blocks pane pushes it into blocks
+    // (idempotent sync). 'live' mode already propagates while typing.
+    this._onBlocksSelect = function () {
+      if (ide.syncMode === 'on-blocks-select') ide.syncBlocks();
+    };
+    blocklyContainer.addEventListener('pointerdown', this._onBlocksSelect);
+    blocklyContainer.addEventListener('focusin', this._onBlocksSelect);
+  }
+  componentWillUnmount() {
+    const container = this.blocklyContainer;
+    if (container && this._onBlocksSelect) {
+      container.removeEventListener('pointerdown', this._onBlocksSelect);
+      container.removeEventListener('focusin', this._onBlocksSelect);
+    }
   }
   render() {
     var styleDiv = {

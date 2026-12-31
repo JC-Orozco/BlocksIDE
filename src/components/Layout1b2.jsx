@@ -9,20 +9,23 @@ import { IDEContext } from '../ide/context.jsx';
 // Phase 0 (MODULARIZATION.md §6 items 1/4/6): the run/sync pipeline goes
 // through the IDE instance (ide.setCode / ide.parseCode / ide.console) instead
 // of window._BIDE, window.console1 and a direct js2blocks import.
+// Phase 1 (code pane integration): the SYNC button is gone — the merged code
+// pane (CodePane) is a single document that blocks generate into live and
+// edits propagate per ide.syncMode. The toolbar keeps RUN and gains the
+// sync-mode toggle.
 class Layout1b2 extends Component {
   static contextType = IDEContext;
-  componentDidMount() {
-    //console.log("Layout1b2")
+  constructor() {
+    super();
+    this.state = {
+      syncMode: (this.context || window._BIDE).syncMode,
+    };
   }
-  copyEd2_Ed1(){
-    //console.log("copyEd2_Ed1")
+  onSyncModeChange = (event) => {
     const ide = this.context || window._BIDE;
-    ide.setCode(ide.blockly_code);
-    ide.editor1.setValue(ide.code);
-
-    ide.parseCode(ide.code)
-    ide.code_prev = ide.code;
-  }
+    ide.syncMode = event.target.value;
+    this.setState({ syncMode: ide.syncMode });
+  };
   bi_pane1_clear(){
     const pane1 = (this.context || window._BIDE).pane1 || window.pane1;
     while (pane1 && pane1.firstChild) {
@@ -68,7 +71,13 @@ class Layout1b2 extends Component {
     return (
       <div className="layout1b2">
         <div className="layout1b2-toolbar">
-          <button onClick={this.copyEd2_Ed1.bind(this)}>SYNC: JS Editor &lt;- JS Generated</button>
+          <label>
+            Sync:{' '}
+            <select value={this.state.syncMode} onChange={this.onSyncModeChange}>
+              <option value="live">Live</option>
+              <option value="on-blocks-select">On Blocks select</option>
+            </select>
+          </label>
           <button onClick={this.bi_run.bind(this)}>RUN: JS Generated</button>
         </div>
         <Tabs2 />

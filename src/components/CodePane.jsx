@@ -2,74 +2,71 @@
 // Licensed under the Apache License, Version 2.0 (the "License");
 // https://github.com/JC-Orozco/BlocksIDE
 
-import React, { Component } from 'react';
+// Phase 1 (code pane integration): the merged code pane. One CodeMirror
+// document IS the program code: blocks generate into it live (blocks ->
+// code), and edits propagate into blocks per ide.syncMode ('live' debounced
+// while typing, or 'on-blocks-select' when the Blocks pane gets focus or a
+// click). It supersedes Editor1 (JS Editor) and Editor2 (JS Generated, was
+// read-only): both legacy adapter slots (ide.editor1 / ide.editor2) point at
+// the same CM6 view, so file open/save and updateWorkspace keep working.
 
-// Phase 3 (MIGRATION.md §6.1 item 2): react-codemirror2 / CodeMirror 5 ->
-// @uiw/react-codemirror (CodeMirror 6). The component is fully controlled via
-// `value` + `onChange(string)`; no editorDidMount exists, so `ide.editor1`
-// keeps its legacy shape through a small imperative adapter: .setValue(text)
-// dispatches a document replace and focuses, mirroring the old CM5 API used
-// by the file adapter / Layout1b2.
-//
-// Phase 0 (MODULARIZATION.md §6 items 1/6): the code pipeline goes through the
-// IDE instance (ide.setCode / ide.parseCode) instead of window._BIDE and a
-// direct js2blocks import; the converter itself is an optional feature owned
-// by the javascript target.
+import React, { Component } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
 
 import { IDEContext } from '../ide/context.jsx';
 
-class Editor1 extends Component {
+class CodePane extends Component {
   static contextType = IDEContext;
   constructor() {
     super();
     this.state = {
-      code: (this.context || window._BIDE).code
+      code: (this.context || window._BIDE).code,
     };
+    // Set while the adapter replaces the document (blocks -> code echo):
+    // CM6 fires onChange for programmatic dispatches too, and the echo must
+    // not be re-propagated into blocks.
+    this._programmatic = false;
   }
-  updateCode(newCode) {
-    // No setState on keystrokes (see Phase-2 caret fix): UnControlled kept its
-    // own buffer; here the component is controlled but state updates only what
-    // the pipeline needs, keeping typing cheap.
+  onChangeRef = (value) => {
     const ide = this.context || window._BIDE;
-    ide.setCode(newCode)
-    ide.parseCode(newCode)
-    ide.code_prev = ide.code;
-  }
+    this.setState({ code: value });
+    if (this._programmatic) return;
+    ide.setCode(value);
+    ide.scheduleSync();
+  };
   componentDidMount() {
     const ide = this.context || window._BIDE;
-    // Legacy imperative surface: ide.editor1.setValue(...) callers
-    // (file adapter load, Layout1b2 run-button echo). Adapter over CM6 view.
     const host = this;
-    ide.editor1 = {
+    const adapter = {
       get view() {
         return host.cm && host.cm.view;
       },
       setValue(text) {
         const view = host.cm && host.cm.view;
         if (!view) return;
-        const changes = { from: 0, to: view.state.doc.length, insert: String(text == null ? '' : text) };
-        view.dispatch({ changes });
-        view.focus();
+        const insert = String(text == null ? '' : text);
+        host._programmatic = true;
+        view.dispatch({
+          changes: { from: 0, to: view.state.doc.length, insert },
+        });
+        host._programmatic = false;
+        host.setState({ code: insert });
       },
       getValue() {
         const view = host.cm && host.cm.view;
         return view ? view.state.doc.toString() : '';
       },
     };
-    // Check if old code == new code do not execute. Save old code
+    ide.editor1 = adapter;
+    ide.editor2 = adapter;
+    // Legacy Editor1 mount behaviour: parse once when the mounted code
+    // differs from the last parsed one (file load / remount).
     if (ide.code_prev !== this.state.code) {
-      ide.parseCode(this.state.code)
+      ide.parseCode(this.state.code);
       ide.code_prev = ide.code;
     }
   }
-  onChangeRef = (value) => {
-    // Programmatic setValue() also fires onChange in CM6; route it through the
-    // same path as typing (parse), matching the old behavior where Header's
-    // load triggered a re-parse.
-    this.updateCode(value);
-  };
   render() {
     var style1 = {
       // Fill the tab panel (a flex column, see App.css .layout1b2 rules)
@@ -100,4 +97,4 @@ class Editor1 extends Component {
   }
 }
 
-export default Editor1;
+export default CodePane;

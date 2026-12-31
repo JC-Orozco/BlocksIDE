@@ -20,8 +20,7 @@
 import ConsolePane from './components/ConsolePane.jsx';
 import OutputPane1 from './components/OutputPane1.jsx';
 import HelpPane from './components/HelpPane.jsx';
-import Editor1 from './components/Editor1.jsx';
-import Editor2 from './components/Editor2.jsx';
+import CodePane from './components/CodePane.jsx';
 
 export function registerBuiltinPanes(ide) {
   const panes = ide.registries.panes;
@@ -52,20 +51,15 @@ export function registerBuiltinPanes(ide) {
     component: HelpPane,
   });
 
-  // Editor tabs (was hardcoded in Tabs2).
+  // Editor area (Phase 1, code pane integration): the merged code pane —
+  // one editable document that is both the source and the generated target
+  // (was: the js-editor + js-generated tabs).
   panes.register({
-    id: 'js-editor',
+    id: 'code',
     area: 'editors',
     title: 'JS Editor',
     order: 0,
-    component: Editor1,
-  });
-  panes.register({
-    id: 'js-generated',
-    area: 'editors',
-    title: 'JS Generated',
-    order: 1,
-    component: Editor2,
+    component: CodePane,
   });
 
   return ide;

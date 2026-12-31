@@ -13,16 +13,15 @@ import { IDEContext } from '../ide/context.jsx';
 class Header extends Component {
   // Phase 0: the IDE instance replaces window._BIDE.
   static contextType = IDEContext;
+  // Phase 1 (code pane integration): the "Save JS Generated" button is gone —
+  // the merged code pane is a single document, so there is one save path
+  // (adapter.save writes ide.code). The adapter keeps its saveGenerated()
+  // method for packs that still distinguish source from generated output.
   save() {
     // Debug console noise removed (Phase 3 pass over §4 step 6 leftovers).
     const ide = this.context || window._BIDE;
     const adapter = ide.registries.files.active;
     if (adapter) adapter.save(ide);
-  }
-  saveGen() {
-    const ide = this.context || window._BIDE;
-    const adapter = ide.registries.files.active;
-    if (adapter && adapter.saveGenerated) adapter.saveGenerated(ide);
   }
   open() {
     var openFile = document.getElementById('open-js-file');
@@ -54,8 +53,7 @@ class Header extends Component {
       <div>
         <input id="open-js-file" type="file" name="openjsfile" accept={accept} style={{display: "none"}} ref={ref => this.openFileInput = ref} />
         <button onClick={this.open}>Open</button>
-        <button onClick={this.saveGen.bind(this)}>Save JS Generated</button>
-        <button onClick={this.save.bind(this)}>Save JS Editor</button>
+        <button onClick={this.save.bind(this)}>Save</button>
         <span><b> BlocksIDE</b> (Alpha) {version} by Juan Carlos Orozco.</span>
       </div>
     );
