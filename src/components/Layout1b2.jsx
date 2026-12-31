@@ -68,7 +68,7 @@ class Layout1b2 extends Component {
     return (
       <div className="layout1b2">
         <div className="layout1b2-toolbar">
-          <button onClick={this.copyEd2_Ed1}>SYNC: JS Editor &lt;- JS Generated</button>
+          <button onClick={this.copyEd2_Ed1.bind(this)}>SYNC: JS Editor &lt;- JS Generated</button>
           <button onClick={this.bi_run.bind(this)}>RUN: JS Generated</button>
         </div>
         <Tabs2 />
