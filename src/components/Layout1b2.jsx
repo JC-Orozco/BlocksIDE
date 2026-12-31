@@ -41,11 +41,13 @@ class Layout1b2 extends Component {
       this.bi_pane1_clear();
 
       // JCOA: Is there a safe eval with debug options?
-      // -> Now INDIRECT eval: (0, eval) runs the generated code in global
-      //    scope (it sees window globals like pane1/console1/SVG, not this
-      //    component's closure) and is minification-safe, which clears the
-      //    rolldown "direct eval" build warning.
-      var code = ide.blockly_code;
+      // -> Now INDIRECT eval: (0, eval) runs the code in global scope (it
+      //    sees window globals like pane1/console1/SVG, not this component's
+      //    closure) and is minification-safe, which clears the rolldown
+      //    "direct eval" build warning. The source is the JS Editor document
+      //    (ide.code) — what the user sees and edits — not the regenerated
+      //    blockly_code.
+      var code = ide.code;
       // (b) dynamic import: `await` is only legal inside an async function,
       // but eval runs a script. When the generated code awaits (e.g.
       // `await import('...')`), wrap it in an async IIFE so it can run. The
@@ -78,7 +80,7 @@ class Layout1b2 extends Component {
               <option value="on-blocks-select">On Blocks select</option>
             </select>
           </label>
-          <button onClick={this.bi_run.bind(this)}>RUN: JS Generated</button>
+          <button onClick={this.bi_run.bind(this)}>RUN</button>
         </div>
         <Tabs2 />
       </div>

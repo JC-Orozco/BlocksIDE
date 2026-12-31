@@ -61,9 +61,11 @@ class CodePane extends Component {
     ide.editor1 = adapter;
     ide.editor2 = adapter;
     // Legacy Editor1 mount behaviour: parse once when the mounted code
-    // differs from the last parsed one (file load / remount).
+    // differs from the last parsed one (file load / remount). loadCode
+    // seals the document-writing path, so the mount parse builds blocks
+    // without rebuilding the document it was read from.
     if (ide.code_prev !== this.state.code) {
-      ide.parseCode(this.state.code);
+      ide.loadCode(this.state.code);
       ide.code_prev = ide.code;
     }
   }

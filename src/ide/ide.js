@@ -62,10 +62,19 @@ export function createIDE() {
     // change listener runs updateWorkspace() in both modes.
     syncMode: 'live',
     _syncTimer: null,
-    // Set while syncBlocks() runs: the workspace change events the parse
+    // Set while loadCode() runs: the workspace change events the parse
     // triggers must not rewrite the merged code pane (the user's document
     // IS the source; only genuine block edits regenerate it).
     _parsing: false,
+    // Listener-seal state (see loadCode). Blockly QUEUES workspace events
+    // and flushes them on a later tick (requestAnimationFrame / setTimeout),
+    // so the synchronous _parsing window above can miss the flush: the
+    // deferred events reach updateWorkspace after _parsing is false and
+    // stomp the document being typed. The seal removes the document-writing
+    // change listener for the whole load and re-adds it once the flush
+    // window has passed, so a parse can never rebuild the code pane.
+    _listenerSealed: false,
+    _readdPending: false,
 
     // Console API. window.console1 shims this object; the DOM node it writes
     // to is ide.console1 (set by the console pane on mount).
@@ -116,21 +125,64 @@ export function createIDE() {
     },
 
     /**
-     * Push the current code into blocks and regenerate (idempotent): the
-     * 'on-blocks-select' path (Blockly1) and the 'live' debounce both end
-     * here. The _parsing guard spans the whole call so the regeneration the
-     * parse triggers does not rewrite the merged code pane. Returns the
-     * regenerated code.
+     * Load `code` into the workspace and regenerate blockly_code WITHOUT
+     * ever touching the code pane document — the only way source text
+     * enters blocks. This is the round-trip breaker: the parse fires
+     * workspace change events that Blockly delivers on a later tick, and
+     * those must not run the document-writing path (updateWorkspace ->
+     * editor2.setValue). So the change listener is removed for the load
+     * and re-added after the deferred flush settles; _parsing guards the
+     * synchronous calls inside the load. Idempotent; returns blockly_code.
      */
-    syncBlocks() {
+    loadCode(code) {
+      const workspace = window.Blockly.getMainWorkspace();
+      // Headless stacks (bare Workspace / test stubs) have no change-listener
+      // API: fall back to the _parsing guard alone.
+      const canSeal =
+        typeof workspace.removeChangeListener === 'function' &&
+        typeof workspace.addChangeListener === 'function';
+      if (canSeal && !ide._listenerSealed) {
+        workspace.removeChangeListener(ide.updateWorkspace);
+        ide._listenerSealed = true;
+      }
       ide._parsing = true;
       try {
-        ide.parseCode(ide.code);
+        ide.parseCode(code);
         ide.updateWorkspace();
       } finally {
         ide._parsing = false;
       }
+      if (canSeal && !ide._readdPending) {
+        ide._readdPending = true;
+        const readd = function () {
+          ide._readdPending = false;
+          workspace.addChangeListener(ide.updateWorkspace);
+          ide._listenerSealed = false;
+        };
+        // rAF covers rAF-scheduled flushes; the trailing setTimeout covers
+        // setTimeout-scheduled ones. Both run after the load's events are
+        // queued, and the listener stays removed until then. Loads that
+        // overlap share the single pending re-add (the flags), so the
+        // listener is never duplicated.
+        if (typeof requestAnimationFrame === 'function') {
+          requestAnimationFrame(function () {
+            setTimeout(readd, 0);
+          });
+        } else {
+          setTimeout(readd, 0);
+        }
+      }
       return ide.blockly_code;
+    },
+
+    /**
+     * Push the current code into blocks and regenerate (idempotent): the
+     * 'on-blocks-select' path (Blockly1) and the 'live' debounce both end
+     * here. Delegates to loadCode, which seals the document-writing path so
+     * the round trip never rebuilds the code pane. Returns blockly_code.
+     */
+    syncBlocks() {
+      return ide.loadCode(ide.code);
     },
 
     // Blockly workspace -> generated code (legacy window._BIDE.updateWorkspace,

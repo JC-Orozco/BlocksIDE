@@ -72,7 +72,9 @@ export const javascriptTarget = {
     open(ide, text, file) {
       ide.setCode(text);
       if (ide.editor1) ide.editor1.setValue(text);
-      ide.parseCode(text);
+      // loadCode builds blocks from the opened file without rebuilding the
+      // document (the round trip would stomp the text just loaded).
+      ide.loadCode(text);
       ide.code_prev = ide.code;
       ide.bus.emit('file:opened', { name: file ? file.name : null });
     },
