@@ -95,4 +95,13 @@ describe('code -> blocks propagation', () => {
     expect(parsed).toEqual(['var d = 4', 'var d = 4']);
     expect(ide.code).toBe('var d = 4');
   });
+
+  it('applyGeneratedToEditor copies the buffer into the editor and code', () => {
+    const { ide } = makeIDE();
+    ide.setCode('var e = 5');
+    ide.blockly_code = 'GEN\n';
+    ide.applyGeneratedToEditor();
+    expect(ide.code).toBe('GEN\n');
+    expect(ide.editor1.setValue).toHaveBeenCalledWith('GEN\n');
+  });
 });

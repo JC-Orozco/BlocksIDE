@@ -85,11 +85,15 @@ class Blockly1 extends Component {
     ide.resize.addCallback(onresize)
     onresize();
     Blockly.svgResize(workspace);
-    // Phase 1 (code pane integration): in 'on-blocks-select' mode typed code
-    // waits there; selecting/focusing the Blocks pane pushes it into blocks
-    // (idempotent sync). 'live' mode already propagates while typing.
+    // Phase 1 (code pane integration): selecting/focusing the Blocks pane
+    // (a) in 'on-blocks-select' mode pushes typed code into blocks first, so
+    // the generated buffer below is current rather than a stale workspace,
+    // and (b) copies that buffer into the JS Editor so editor and blocks
+    // agree when the user moves to work on them. 'live' mode already synced
+    // while typing, so its buffer is current and only the copy runs.
     this._onBlocksSelect = function () {
       if (ide.syncMode === 'on-blocks-select') ide.syncBlocks();
+      ide.applyGeneratedToEditor();
     };
     blocklyContainer.addEventListener('pointerdown', this._onBlocksSelect);
     blocklyContainer.addEventListener('focusin', this._onBlocksSelect);

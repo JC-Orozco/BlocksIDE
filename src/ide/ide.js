@@ -185,6 +185,27 @@ export function createIDE() {
       return ide.loadCode(ide.code);
     },
 
+    /**
+     * Copy the generated buffer (blockly_code) into the JS Editor: the editor
+     * shows what the blocks produce and ide.code is kept in step, so the next
+     * edit builds on it. Called when the user moves to the Blocks pane
+     * (selecting it) so editor and blocks agree at that moment. The buffer
+     * must be current before this runs — in 'on-blocks-select' mode call
+     * syncBlocks() first, or the copy would stomp typed text with a stale
+     * regeneration.
+     */
+    applyGeneratedToEditor() {
+      const generated = ide.blockly_code;
+      ide.setCode(generated);
+      if (ide.editor1) {
+        try {
+          ide.editor1.setValue(generated);
+        } catch (e) {
+          // editor not mounted yet.
+        }
+      }
+    },
+
     // Blockly workspace -> generated code (legacy window._BIDE.updateWorkspace,
     // wired as the workspace change listener in components/Blockly1.jsx).
     // The active generator's `namespace` names the Blockly slot that emits
