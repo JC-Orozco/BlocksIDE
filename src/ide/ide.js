@@ -52,6 +52,13 @@ export function createIDE() {
     registries: createRegistries(),
     language: null,
 
+    // --- Dark/light theme (WISHLIST) ---
+    // 'light' (default) or 'dark'. ide.setTheme() flips it: it stamps the
+    // data-theme attribute on <html> (CSS variables react), persists the
+    // choice, and emits 'theme:changed' so the editor (CodeMirror theme) and
+    // the Blockly workspace (Blockly theme) re-theme themselves.
+    theme: 'light',
+
     // --- Phase 1 (code pane integration): code -> blocks propagation ---
     // syncMode decides when typed code is pushed into blocks:
     //   'live'             schedule a parse+regenerate shortly after each
@@ -256,6 +263,30 @@ export function createIDE() {
     setCode(code) {
       ide.code = code;
       ide.bus.emit('code:changed', { code });
+    },
+
+    /**
+     * Switch the UI theme ('light' | 'dark'; anything else normalises to
+     * 'light'). Stamps data-theme on <html> so the CSS variables flip, keeps
+     * the choice across reloads, and emits 'theme:changed' for the editor and
+     * workspace listeners. Returns the applied theme.
+     */
+    setTheme(next) {
+      const theme = next === 'dark' ? 'dark' : 'light';
+      ide.theme = theme;
+      if (typeof document !== 'undefined' && document.documentElement) {
+        document.documentElement.dataset.theme = theme;
+      }
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem('bide-theme', theme);
+        }
+      } catch (e) {
+        // Storage unavailable (private mode / sandbox): the theme still
+        // applies for this session.
+      }
+      ide.bus.emit('theme:changed', { theme });
+      return theme;
     },
 
     /**

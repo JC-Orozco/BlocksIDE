@@ -25,8 +25,24 @@ class Toolbar extends Component {
     super();
     this.state = {
       syncMode: (this.context || window._BIDE).syncMode,
+      theme: (this.context || window._BIDE).theme,
     };
   }
+  componentDidMount() {
+    const ide = this.context || window._BIDE;
+    // Keep the button label in step with the theme (it can also change from
+    // elsewhere, e.g. a pack calling ide.setTheme).
+    this._unsubTheme = ide.bus.on('theme:changed', (payload) => {
+      this.setState({ theme: payload.theme });
+    });
+  }
+  componentWillUnmount() {
+    if (this._unsubTheme) this._unsubTheme();
+  }
+  toggleTheme = () => {
+    const ide = this.context || window._BIDE;
+    ide.setTheme(ide.theme === 'dark' ? 'light' : 'dark');
+  };
   onSyncModeChange = (event) => {
     const ide = this.context || window._BIDE;
     ide.syncMode = event.target.value;
@@ -129,6 +145,13 @@ class Toolbar extends Component {
           </select>
         </label>
         <button onClick={this.bi_run.bind(this)}>RUN</button>
+        <button
+          type="button"
+          onClick={this.toggleTheme}
+          title="Toggle dark / light mode"
+        >
+          {this.state.theme === 'dark' ? 'Light' : 'Dark'}
+        </button>
       </div>
     );
   }

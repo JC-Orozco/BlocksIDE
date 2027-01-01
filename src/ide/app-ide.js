@@ -13,5 +13,16 @@ export function createAppIDE() {
   const ide = createIDE();
   registerTarget(ide, javascriptTarget);
   installWindowShims(ide);
+  // Restore the saved theme before React mounts so the first paint already
+  // matches the user's choice (default 'light').
+  let saved = 'light';
+  try {
+    if (typeof localStorage !== 'undefined') {
+      saved = localStorage.getItem('bide-theme') || 'light';
+    }
+  } catch (e) {
+    // Storage unavailable: fall back to light.
+  }
+  ide.setTheme(saved === 'dark' ? 'dark' : 'light');
   return ide;
 }

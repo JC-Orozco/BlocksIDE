@@ -181,4 +181,70 @@ html, body {
   /* monospace so the preserved indentation aligns in columns, matching the
      browser console's rendering of logged text. */
   font-family: monospace;
+  background: var(--bide-bg);
+  color: var(--bide-fg);
+}
+
+/* ---------------------------------------------------------------------------
+   Dark / light theme (WISHLIST). Light is the default; ide.setTheme() stamps
+   data-theme on <html>, which flips these variables. Surfaces that are
+   transparent inherit the body colours; the ones with their own background
+   (toolbar, tabs, console, form controls) read the variables explicitly.
+   Blockly's workspace and the CodeMirror editor are themed imperatively
+   (Blockly theme / CodeMirror theme prop), not here.
+   --------------------------------------------------------------------------- */
+:root {
+  --bide-bg: #ffffff;
+  --bide-fg: #1a1a1a;
+  --bide-bar-bg: #f2f2f2;
+  --bide-bar-fg: #1a1a1a;
+  --bide-border: #cfcfcf;
+  --bide-control-bg: #ffffff;
+  --bide-control-fg: #1a1a1a;
+}
+
+[data-theme='dark'] {
+  --bide-bg: #1e1e1e;
+  --bide-fg: #e6e6e6;
+  --bide-bar-bg: #2d2d30;
+  --bide-bar-fg: #e6e6e6;
+  --bide-border: #3f3f46;
+  --bide-control-bg: #3c3c3c;
+  --bide-control-fg: #e6e6e6;
+}
+
+body {
+  background: var(--bide-bg);
+  color: var(--bide-fg);
+}
+
+.layout1-toolbar {
+  background: var(--bide-bar-bg);
+  color: var(--bide-bar-fg);
+  border-bottom: 1px solid var(--bide-border);
+}
+
+/* Form controls follow the theme so they don't stay white in dark mode. */
+.layout1 button,
+.layout1 select {
+  background: var(--bide-control-bg);
+  color: var(--bide-control-fg);
+  border: 1px solid var(--bide-border);
+}
+
+/* Tabs. react-tabs.css is imported after this file, so a single-class rule
+   would lose the tie; the two-class selector wins (same trick as the
+   .react-tabs__tab-panel--selected rule above). */
+.react-tabs .react-tabs__tab-list {
+  background: var(--bide-bar-bg);
+  border-bottom: 1px solid var(--bide-border);
+}
+
+.react-tabs .react-tabs__tab {
+  color: var(--bide-bar-fg);
+}
+
+.react-tabs .react-tabs__tab--selected {
+  background: var(--bide-bg);
+  color: var(--bide-fg);
 }

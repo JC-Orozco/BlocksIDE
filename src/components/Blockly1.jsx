@@ -8,6 +8,12 @@ import { IDEContext } from '../ide/context.jsx';
 //import Blockly from '../blockly';
 
 //var blockly1_this
+// Dark Blockly theme (WISHLIST dark/light), built lazily from the built-in
+// Classic theme so block colours are inherited; only the component styles
+// (workspace / toolbox / flyout / scrollbar / cursor) go dark. Cached at
+// module scope so toggling does not redefine it.
+let darkTheme = null;
+
 class Blockly1 extends Component {
   // Phase 0 (MODULARIZATION.md §6): the IDE instance replaces the
   // window._BIDE global; contextType hands it to componentDidMount.
@@ -55,6 +61,13 @@ class Blockly1 extends Component {
               scaleSpeed: 1.2},
           trashcan: false});
     workspace.addChangeListener(ide.updateWorkspace);
+    this.workspace = workspace;
+    // Dark/light theme (WISHLIST): apply the current theme at mount and
+    // follow later toggles (the toolbar button calls ide.setTheme).
+    this.applyTheme(ide.theme);
+    this._unsubTheme = ide.bus.on('theme:changed', (payload) => {
+      this.applyTheme(payload.theme);
+    });
     var onresize = function(e) {
       // console.log("blocklyResize")
       // Compute the absolute coordinates and dimensions of blocklyArea.
@@ -98,12 +111,48 @@ class Blockly1 extends Component {
     blocklyContainer.addEventListener('pointerdown', this._onBlocksSelect);
     blocklyContainer.addEventListener('focusin', this._onBlocksSelect);
   }
+  // Dark/light theme (WISHLIST). 'dark' swaps in a Classic-derived theme with
+  // dark component styles; anything else restores Classic. No-op before the
+  // workspace exists or when the theme API is unavailable, so a bare/headless
+  // stack never throws.
+  applyTheme(theme) {
+    const Blockly = window.Blockly;
+    const ws = this.workspace;
+    if (!ws || typeof ws.setTheme !== 'function' || !Blockly) return;
+    if (theme === 'dark') {
+      if (
+        !darkTheme &&
+        Blockly.Theme &&
+        Blockly.Themes &&
+        Blockly.Themes.Classic
+      ) {
+        darkTheme = Blockly.Theme.defineTheme('bide-dark', {
+          base: Blockly.Themes.Classic,
+          name: 'bide-dark',
+          componentStyles: {
+            workspaceBackgroundColour: '#1e1e1e',
+            toolboxBackgroundColour: '#252526',
+            toolboxForegroundColour: '#e6e6e6',
+            flyoutBackgroundColour: '#2d2d30',
+            flyoutForegroundColour: '#cccccc',
+            scrollbarColour: '#797979',
+            cursorColour: '#d0d0d0',
+          },
+        });
+      }
+      if (darkTheme) ws.setTheme(darkTheme);
+    } else {
+      const classic = Blockly.Themes && Blockly.Themes.Classic;
+      ws.setTheme(classic); // undefined -> Blockly defaults to Classic
+    }
+  }
   componentWillUnmount() {
     const container = this.blocklyContainer;
     if (container && this._onBlocksSelect) {
       container.removeEventListener('pointerdown', this._onBlocksSelect);
       container.removeEventListener('focusin', this._onBlocksSelect);
     }
+    if (this._unsubTheme) this._unsubTheme();
   }
   render() {
     var styleDiv = {

@@ -26,6 +26,7 @@ class CodePane extends Component {
     super();
     this.state = {
       code: (this.context || window._BIDE).code,
+      theme: (this.context || window._BIDE).theme,
     };
     // Set while the adapter replaces the document (blocks -> code echo):
     // CM6 fires onChange for programmatic dispatches too, and the echo must
@@ -92,6 +93,13 @@ class CodePane extends Component {
       ide.loadCode(this.state.code);
       ide.code_prev = ide.code;
     }
+    // Re-theme the editor when the toggle flips (the CodeMirror theme prop).
+    this._unsubTheme = ide.bus.on('theme:changed', (payload) => {
+      this.setState({ theme: payload.theme });
+    });
+  }
+  componentWillUnmount() {
+    if (this._unsubTheme) this._unsubTheme();
   }
   render() {
     var style1 = {
@@ -115,6 +123,7 @@ class CodePane extends Component {
           ref={(c) => { this.cm = c; }}
           value={this.state.code}
           onChange={this.onChangeRef}
+          theme={this.state.theme}
           height="100%"
           extensions={[javascript()]}
         />
