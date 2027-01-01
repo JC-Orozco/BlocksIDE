@@ -13,6 +13,10 @@
 import React, { Component } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { javascript } from '@codemirror/lang-javascript';
+// Phase 2 (undo/redo): programmatic undo/redo for the merged code pane. The
+// history() extension + historyKeymap come from basicSetup (Ctrl+Z / Ctrl+Y);
+// these commands let a toolbar button undo/redo the same document.
+import { undo as cmUndo, redo as cmRedo } from '@codemirror/commands';
 
 import { IDEContext } from '../ide/context.jsx';
 
@@ -56,6 +60,26 @@ class CodePane extends Component {
       getValue() {
         const view = host.cm && host.cm.view;
         return view ? view.state.doc.toString() : '';
+      },
+      // Phase 2 (undo/redo): step the document's history back/forward. The
+      // dispatch fires onChange (not _programmatic), so an editor undo also
+      // re-propagates into blocks through the normal sync path — the two
+      // panes stay in step. Returns whether a step was available.
+      undo() {
+        const view = host.cm && host.cm.view;
+        if (!view) return false;
+        return cmUndo({
+          state: view.state,
+          dispatch: (tr) => view.dispatch(tr),
+        });
+      },
+      redo() {
+        const view = host.cm && host.cm.view;
+        if (!view) return false;
+        return cmRedo({
+          state: view.state,
+          dispatch: (tr) => view.dispatch(tr),
+        });
       },
     };
     ide.editor1 = adapter;

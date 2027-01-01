@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@codemirror/commands':
+        specifier: ^6.11.2
+        version: 6.11.2
       '@codemirror/lang-javascript':
         specifier: ^6.2.5
         version: 6.2.5

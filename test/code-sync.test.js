@@ -104,4 +104,70 @@ describe('code -> blocks propagation', () => {
     expect(ide.code).toBe('GEN\n');
     expect(ide.editor1.setValue).toHaveBeenCalledWith('GEN\n');
   });
+
+  // Phase 2 (undo/redo): a programmatic load must not land on the Blockly
+  // undo stack, or undoing after a sync would rewind the parse. The guard
+  // toggles Events.setRecordUndo around the parse; the flag is captured at
+  // event construction, so it must read false inside parse.
+  it('a programmatic load runs with undo recording off, then restores it', () => {
+    const { ide } = makeIDE();
+    const calls = [];
+    let recordUndo = true;
+    window.Blockly.Events = {
+      setRecordUndo(v) {
+        recordUndo = v;
+        calls.push(v);
+      },
+      getRecordUndo() {
+        return recordUndo;
+      },
+    };
+    let flagDuringParse = null;
+    ide.registries.converters.register({
+      id: 'probe',
+      language: 'probe',
+      parse: () => {
+        flagDuringParse = window.Blockly.Events.getRecordUndo();
+        return true;
+      },
+    });
+    ide.registries.converters.setActive('probe');
+    ide.syncBlocks();
+    expect(flagDuringParse).toBe(false);
+    expect(calls).toEqual([false, true]);
+    expect(recordUndo).toBe(true);
+  });
+
+  it('the undo guard is restored even if the parse throws', () => {
+    const { ide } = makeIDE();
+    let recordUndo = true;
+    window.Blockly.Events = {
+      setRecordUndo(v) {
+        recordUndo = v;
+      },
+      getRecordUndo() {
+        return recordUndo;
+      },
+    };
+    ide.registries.converters.register({
+      id: 'thrower',
+      language: 'thrower',
+      parse: () => {
+        throw new Error('boom');
+      },
+    });
+    ide.registries.converters.setActive('thrower');
+    expect(() => ide.syncBlocks()).toThrow('boom');
+    expect(recordUndo).toBe(true);
+  });
+
+  it('loads without an Events API skip the guard (headless stubs)', () => {
+    // stubBlockly has no Events: canGuardUndo is false and the load still
+    // runs (no throw), preserving the pre-Phase-2 behavior.
+    const { ide, parsed } = makeIDE();
+    expect(window.Blockly.Events).toBeUndefined();
+    ide.syncBlocks();
+    expect(parsed).toEqual([ide.code]);
+    expect(ide.blockly_code).toBe('GEN');
+  });
 });

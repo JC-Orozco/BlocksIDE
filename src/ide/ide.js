@@ -145,12 +145,30 @@ export function createIDE() {
         workspace.removeChangeListener(ide.updateWorkspace);
         ide._listenerSealed = true;
       }
+      // Undo-stack guard (Phase 2): the parse below mutates the workspace,
+      // and Blockly records every mutation as an undoable event. Undoing
+      // after a sync would then rewind the parse and corrupt the workspace,
+      // so a load must not land on the undo stack. Events capture the
+      // recordUndo flag at construction (synchronously, inside parseCode),
+      // so toggling it around the parse is enough: the deferred flush only
+      // dispatches events already marked non-undoable, and the user's
+      // genuine undo/redo history is left untouched. Headless stacks without
+      // the Events API skip the guard.
+      const Events = window.Blockly.Events;
+      const canGuardUndo =
+        !!Events && typeof Events.setRecordUndo === 'function';
+      const prevRecordUndo =
+        canGuardUndo && typeof Events.getRecordUndo === 'function'
+          ? Events.getRecordUndo()
+          : true;
+      if (canGuardUndo) Events.setRecordUndo(false);
       ide._parsing = true;
       try {
         ide.parseCode(code);
         ide.updateWorkspace();
       } finally {
         ide._parsing = false;
+        if (canGuardUndo) Events.setRecordUndo(prevRecordUndo);
       }
       if (canSeal && !ide._readdPending) {
         ide._readdPending = true;
