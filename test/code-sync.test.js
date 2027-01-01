@@ -209,4 +209,14 @@ describe('code -> blocks propagation', () => {
     ide.updateWorkspace({ isUiEvent: false, type: 'block_changed' });
     expect(ide.editor2.setValue).toHaveBeenCalledWith('GEN');
   });
+
+  // The blocks -> code echo IS the editor's document: ide.code (file save,
+  // the RUN fallback) must follow it, or the two diverge after a block edit.
+  it('the blocks -> code echo keeps ide.code in step with the editor', () => {
+    const { ide } = makeIDE();
+    ide.setCode('var typed = 1');
+    ide.updateWorkspace({ isUiEvent: false }); // genuine workspace edit
+    expect(ide.editor2.setValue).toHaveBeenCalledWith('GEN');
+    expect(ide.code).toBe('GEN');
+  });
 });

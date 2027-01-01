@@ -273,6 +273,11 @@ export function createIDE() {
       if (ide._parsing) return;
       try {
         ide.editor2.setValue(blockly_code);
+        // The echo IS the editor's document now: keep ide.code (file save,
+        // the RUN fallback) in step with it, or the two diverge after a
+        // block edit. No scheduleSync here: blocks already match the
+        // generated code by construction.
+        ide.code = blockly_code;
       } catch (e) {
         // editor2 not opened yet.
       }

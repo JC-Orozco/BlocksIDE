@@ -71,10 +71,13 @@ class Toolbar extends Component {
       // -> Now INDIRECT eval: (0, eval) runs the code in global scope (it
       //    sees window globals like pane1/console1/SVG, not this component's
       //    closure) and is minification-safe, which clears the rolldown
-      //    "direct eval" build warning. The source is the JS Editor document
-      //    (ide.code) — what the user sees and edits — not the regenerated
-      //    blockly_code.
-      var code = ide.code;
+      //    "direct eval" build warning.
+      // The source is the JS Editor's LIVE document, read straight from the
+      // CM6 view — what the user sees and edits. Not ide.code (which can lag
+      // the document after a blocks -> code echo) and not the regenerated
+      // blockly_code buffer. The ide.code fallback covers a pre-mount edge.
+      var view = ide.editor1 && ide.editor1.view;
+      var code = view ? view.state.doc.toString() : ide.code;
       // (b) dynamic import: `await` is only legal inside an async function,
       // but eval runs a script. When the generated code awaits (e.g.
       // `await import('...')`), wrap it in an async IIFE so it can run. The
