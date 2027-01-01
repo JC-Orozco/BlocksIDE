@@ -16,6 +16,11 @@
 // edits propagate per ide.syncMode. The toolbar keeps RUN and gains the
 // sync-mode toggle.
 // Phase 2 (undo/redo): Undo/Redo buttons (focus-aware, see bi_undo).
+// Icons + help: the actions are icon-only buttons (↩ ↪ ▶ and a ☾/☀ theme
+// toggle); each carries a native `title` (the browser's hover popup) plus an
+// aria-label, so the icons are self-documenting without a custom tooltip.
+// The glyphs use the text variation selector (U+FE0E) where the character is
+// also an emoji codepoint, so they render as monochrome text in every theme.
 import React, { Component } from 'react';
 import { IDEContext } from '../ide/context.jsx';
 
@@ -119,6 +124,7 @@ class Toolbar extends Component {
     if (ws && typeof ws.redo === 'function') ws.redo();
   }
   render() {
+    const dark = this.state.theme === 'dark';
     return (
       <div className="layout1-toolbar">
         <button
@@ -126,16 +132,18 @@ class Toolbar extends Component {
           onMouseDown={(e) => e.preventDefault()}
           onClick={this.bi_undo.bind(this)}
           title="Undo (Ctrl+Z)"
+          aria-label="Undo"
         >
-          Undo
+          {'\u21A9'}
         </button>
         <button
           type="button"
           onMouseDown={(e) => e.preventDefault()}
           onClick={this.bi_redo.bind(this)}
           title="Redo (Ctrl+Y)"
+          aria-label="Redo"
         >
-          Redo
+          {'\u21AA'}
         </button>
         <label>
           Sync:{' '}
@@ -144,13 +152,21 @@ class Toolbar extends Component {
             <option value="on-blocks-select">On Blocks select</option>
           </select>
         </label>
-        <button onClick={this.bi_run.bind(this)}>RUN</button>
+        <button
+          type="button"
+          onClick={this.bi_run.bind(this)}
+          title="Run — evaluate the JS Editor code"
+          aria-label="Run"
+        >
+          {'\u25B6\uFE0E'}
+        </button>
         <button
           type="button"
           onClick={this.toggleTheme}
-          title="Toggle dark / light mode"
+          title={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+          aria-label="Toggle dark / light mode"
         >
-          {this.state.theme === 'dark' ? 'Light' : 'Dark'}
+          {dark ? '\u2600\uFE0E' : '\u263E'}
         </button>
       </div>
     );

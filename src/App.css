@@ -248,3 +248,96 @@ body {
   background: var(--bide-bg);
   color: var(--bide-fg);
 }
+
+/* ---------------------------------------------------------------------------
+   Icon toolbar buttons. The actions are icon-only (↩ ↪ ▶ ☾/☀); the native
+   title attribute is the hover help. A minimum width keeps the glyphs
+   comfortable click targets.
+   --------------------------------------------------------------------------- */
+.layout1-toolbar button {
+  min-width: 28px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+/* ---------------------------------------------------------------------------
+   Collapsible panes. Each pane of the splits is wrapped in a .bide-pane
+   shell: a slim rail (collapse button + title) above .bide-pane-body. The
+   split components (Split1a/Split1b) own the collapsed state and pass
+   per-pane classes to react-split-pane (pane1ClassName/pane2ClassName);
+   these !important rules override the library's inline flex/height so a
+   collapsed pane shrinks to its rail and the sibling grows into the freed
+   space. The panes stay mounted while collapsed, so the Blockly workspace
+   and editor state survive a collapse cycle.
+   --------------------------------------------------------------------------- */
+.bide-pane {
+  height: 100%;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.bide-pane-rail {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 6px;
+  background: var(--bide-bar-bg);
+  color: var(--bide-bar-fg);
+  border-bottom: 1px solid var(--bide-border);
+  font-size: 12px;
+  user-select: none;
+}
+
+/* Ghost button: the rail is already a themed bar, so the collapse button
+   must not pick up the .layout1 button control styling (two-class selector
+   beats the one-class rule above). */
+.layout1 .bide-pane-rail button {
+  background: transparent;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  line-height: 1;
+  padding: 2px 4px;
+}
+
+.layout1 .bide-pane-rail button:hover {
+  opacity: 0.7;
+}
+
+.bide-pane-body {
+  flex: 1 1 0;
+  min-height: 0;
+  /* Anchors blocklyDiv (position:absolute) below the rail instead of the
+     whole pane; the panes' own layout rules are unchanged. */
+  position: relative;
+  overflow: hidden;
+}
+
+/* Collapsed pane: shrink to the rail (22px + 1px border) and hide the body. */
+.SplitPane .Pane.bide-collapsed {
+  flex: 0 0 23px !important;
+  height: 23px !important;
+}
+
+.SplitPane .Pane.bide-collapsed .bide-pane-body {
+  display: none;
+}
+
+/* Sibling of a collapsed bottom pane: grow into the freed space (the
+   library's inline flex:none/height would otherwise leave dead space). */
+.SplitPane .Pane.bide-fill {
+  flex: 1 1 0 !important;
+  height: 0 !important;
+}
+
+/* While any pane of a split is collapsed its resizer is hidden (dragging it
+   would fight the collapse classes); the rail button restores the pane. */
+.SplitPane.bide-has-collapsed .Resizer {
+  display: none;
+}
