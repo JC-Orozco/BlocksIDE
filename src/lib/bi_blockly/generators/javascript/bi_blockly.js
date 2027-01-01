@@ -712,4 +712,12 @@ Blockly.JavaScript.forBlock['bi_spread'] = function(block) {
   //return [code, Blockly.JavaScript.ORDER_NONE];
   //return code;
 };
+
+// print with a console selector: console.log or console1.log.
+Blockly.JavaScript.forBlock['bi_print'] = function(block) {
+  var value_text = Blockly.JavaScript.valueToCode(block, 'TEXT', Blockly.JavaScript.ORDER_NONE) || "''";
+  var console_name = block.getFieldValue('CONSOLE');
+  var code = console_name + '.log(' + value_text + ');\n';
+  return code;
+};
 return Blockly.JavaScript;}

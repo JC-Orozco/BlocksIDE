@@ -229,6 +229,13 @@ export const JAVASCRIPT_TOOLBOX_XML = `
           </shadow>
         </value>
       </block>
+      <block type="bi_print">
+        <value name="TEXT">
+          <shadow type="text">
+            <field name="TEXT">abc</field>
+          </shadow>
+        </value>
+      </block>
       <block type="text_prompt_ext">
         <value name="TEXT">
           <shadow type="text">

@@ -1106,5 +1106,42 @@ Blockly.Blocks['bi_parenthesis'] = {
     this.setHelpUrl('http://www.example.com/');
   }
 };
+
+// Text output blocks (JCOA): the core text_print block emits
+// window.alert(...) — but its label read "print", which reads as console
+// output. Rename the label to what the block actually does; the console
+// block below (bi_print) is the new "print". The %1 placeholder is what
+// attaches the TEXT input to the label (the core title is "print %1").
+Blockly.Blocks['text_print'] = {
+  init: function() {
+    this.jsonInit({
+      message0: 'alert %1',
+      args0: [{ type: 'input_value', name: 'TEXT' }],
+      previousStatement: null,
+      nextStatement: null,
+      style: 'text_blocks',
+      tooltip: 'Show the value in a dialog (window.alert).',
+      helpUrl: '',
+    });
+  },
+};
+
+// print with a console selector: console.log (browser console) or
+// console1.log (the IDE console pane, window.console1).
+Blockly.Blocks['bi_print'] = {
+  init: function() {
+    this.appendDummyInput()
+        .appendField('print')
+        .appendField(new Blockly.FieldDropdown([['console.log', 'console'], ['console1.log', 'console1']]), 'CONSOLE');
+    this.appendValueInput('TEXT')
+        .setCheck(null);
+    this.setInputsInline(true);
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setColour(TEXTS_HUE);
+    this.setTooltip('Log the value to the selected console: console.log (browser console) or console1.log (the IDE console pane).');
+    this.setHelpUrl('http://www.example.com/');
+  }
+};
 return Blockly.Blocks;
 }
