@@ -105,6 +105,31 @@ describe('code -> blocks propagation', () => {
     expect(ide.editor1.setValue).toHaveBeenCalledWith('GEN\n');
   });
 
+  // Selecting the Blocks pane: 'on-blocks-select' pushes the typed code into
+  // blocks and copies the generated buffer back; 'live' does nothing (the
+  // debounced sync already keeps them in step, and copying here would stomp
+  // freshly typed code — e.g. a toolbox click inside the pane).
+  it('blocksPaneSelected syncs and copies in on-blocks-select mode', () => {
+    const { ide, parsed } = makeIDE();
+    ide.syncMode = 'on-blocks-select';
+    ide.setCode('var x = 1');
+    ide.blocksPaneSelected();
+    expect(parsed).toEqual(['var x = 1']);
+    expect(ide.editor1.setValue).toHaveBeenCalledWith('GEN');
+    expect(ide.code).toBe('GEN');
+  });
+
+  it('blocksPaneSelected is a no-op in live mode', () => {
+    const { ide, parsed } = makeIDE();
+    ide.syncMode = 'live';
+    ide.setCode('var x = 1');
+    ide.scheduleSync(); // a pending debounce must not fire either
+    ide.blocksPaneSelected();
+    expect(parsed).toHaveLength(0);
+    expect(ide.editor1.setValue).not.toHaveBeenCalled();
+    expect(ide.code).toBe('var x = 1');
+  });
+
   // Phase 2 (undo/redo): a programmatic load must not land on the Blockly
   // undo stack, or undoing after a sync would rewind the parse. The guard
   // toggles Events.setRecordUndo around the parse; the flag is captured at

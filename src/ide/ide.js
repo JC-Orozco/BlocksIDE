@@ -213,11 +213,9 @@ export function createIDE() {
     /**
      * Copy the generated buffer (blockly_code) into the JS Editor: the editor
      * shows what the blocks produce and ide.code is kept in step, so the next
-     * edit builds on it. Called when the user moves to the Blocks pane
-     * (selecting it) so editor and blocks agree at that moment. The buffer
-     * must be current before this runs — in 'on-blocks-select' mode call
-     * syncBlocks() first, or the copy would stomp typed text with a stale
-     * regeneration.
+     * edit builds on it. Called by blocksPaneSelected() in 'on-blocks-select'
+     * mode. The buffer must be current before this runs — syncBlocks() runs
+     * first, or the copy would stomp typed text with a stale regeneration.
      */
     applyGeneratedToEditor() {
       const generated = ide.blockly_code;
@@ -229,6 +227,20 @@ export function createIDE() {
           // editor not mounted yet.
         }
       }
+    },
+
+    /**
+     * The user selected/focused the Blocks pane (pointerdown or focusin on
+     * its container — the toolbox counts). 'on-blocks-select': push the
+     * typed code into blocks first, then show what the blocks produce (the
+     * chosen semantics of the mode). 'live': the debounced sync already
+     * keeps editor and blocks in step, so copying the generated buffer here
+     * would only stomp freshly typed (not yet parsed) code — do nothing.
+     */
+    blocksPaneSelected() {
+      if (ide.syncMode !== 'on-blocks-select') return;
+      ide.syncBlocks();
+      ide.applyGeneratedToEditor();
     },
 
     // Blockly workspace -> generated code (legacy window._BIDE.updateWorkspace,
