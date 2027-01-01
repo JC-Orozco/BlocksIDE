@@ -236,7 +236,14 @@ export function createIDE() {
     // The active generator's `namespace` names the Blockly slot that emits
     // code ('JavaScript' by default; a python target would name 'Python').
     // A bare IDE with no target registered falls back to 'JavaScript' too.
-    updateWorkspace() {
+    updateWorkspace(event) {
+      // Blockly delivers UI events (theme changes, clicks, selections,
+      // viewport moves) to change listeners too — queued and flushed on a
+      // later tick. They are not model changes: regenerating for them would
+      // rewrite the merged code pane with the round-tripped output (a theme
+      // toggle used to stomp the user's document with the generated code).
+      // Skip them; the legacy no-arg call still regenerates.
+      if (event && event.isUiEvent) return;
       const Blockly = window.Blockly;
       const entry = ide.registries.generators.active;
       const namespace =

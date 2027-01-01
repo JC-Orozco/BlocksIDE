@@ -170,4 +170,18 @@ describe('code -> blocks propagation', () => {
     expect(parsed).toEqual([ide.code]);
     expect(ide.blockly_code).toBe('GEN');
   });
+
+  // UI events (theme change, click, selection, viewport move) reach change
+  // listeners but are not model changes; regenerating for them would stomp
+  // the code pane with round-tripped output (a theme toggle used to do
+  // exactly that).
+  it('UI events never regenerate or rewrite the code pane', () => {
+    const { ide } = makeIDE();
+    ide.updateWorkspace({ isUiEvent: true, type: 'theme_change' });
+    expect(ide.editor2.setValue).not.toHaveBeenCalled();
+    expect(ide.blockly_code).toBe('');
+    // A model event still regenerates and rewrites the pane.
+    ide.updateWorkspace({ isUiEvent: false, type: 'block_changed' });
+    expect(ide.editor2.setValue).toHaveBeenCalledWith('GEN');
+  });
 });
