@@ -1,5 +1,7 @@
 Juan Carlos Orozco WISHLIST:
 
+- Add undo - redo list. Integrate JS Editor with JS Generated. Sync blocks when we select back the Blocks pane.
+
 - Add dark - light mode toggle.
 
 Maybe move console1 as another tab after pane1. Place an AI assistant on console1 place.
@@ -22,7 +24,12 @@ Support extensions
 When one selects a block -> code line is selected
 When one selects a part of code -> corresponding block is selected
 
-Use a safe eval() with debug options. 
+Review: (Done) Use a safe eval() with debug options. 
+
+Slow code editor response on large js code:
+Maybe avoid translating on each character input when a js file is larger than a certain threshold, or use some heuristics to change the code to blocks translation on large code files.
+Maybe we could use a timeout to avoid translating on each character.
+
 
 ---
 Related to github dependabot:
