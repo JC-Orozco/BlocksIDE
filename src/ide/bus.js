@@ -12,6 +12,7 @@
 //   'resize'         undefined       — ide.resize.resize() ran
 //   'file:opened'    { name }        — a file adapter opened a file
 //   'file:saved'     { name, kind }  — a file adapter saved ('code'|'generated')
+//   'file:new'       undefined       — ide.newProgram() blanked document + blocks
 //   'theme:changed'  { theme }       — ide.setTheme() ran ('light'|'dark')
 //
 // Listener errors are contained: one bad subscriber never breaks the emit

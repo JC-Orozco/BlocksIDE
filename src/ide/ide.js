@@ -243,6 +243,27 @@ export function createIDE() {
       ide.applyGeneratedToEditor();
     },
 
+    /**
+     * New program: blank the document AND the blocks. loadCode('') empties
+     * the workspace through the sealed, undo-guarded path (the parse runs
+     * workspace.clear() and rebuilds from empty code; the listener seal
+     * keeps the deferred flush from rewriting the document), then the
+     * document itself is blanked. code_prev follows, like file open.
+     */
+    newProgram() {
+      ide.loadCode('');
+      ide.setCode('');
+      if (ide.editor1) {
+        try {
+          ide.editor1.setValue('');
+        } catch (e) {
+          // editor not mounted yet.
+        }
+      }
+      ide.code_prev = '';
+      ide.bus.emit('file:new');
+    },
+
     // Blockly workspace -> generated code (legacy window._BIDE.updateWorkspace,
     // wired as the workspace change listener in components/Blockly1.jsx).
     // The active generator's `namespace` names the Blockly slot that emits

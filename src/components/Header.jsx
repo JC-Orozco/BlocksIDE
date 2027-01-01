@@ -23,6 +23,12 @@ class Header extends Component {
     const adapter = ide.registries.files.active;
     if (adapter) adapter.save(ide);
   }
+  // New: blank the document and the blocks (ide.newProgram). No file adapter
+  // involvement — this is a reset, not a file operation.
+  newProgram() {
+    const ide = this.context || window._BIDE;
+    ide.newProgram();
+  }
   open() {
     var openFile = document.getElementById('open-js-file');
     openFile.click()
@@ -52,6 +58,7 @@ class Header extends Component {
     return (
       <div>
         <input id="open-js-file" type="file" name="openjsfile" accept={accept} style={{display: "none"}} ref={ref => this.openFileInput = ref} />
+        <button onClick={this.newProgram.bind(this)}>New</button>
         <button onClick={this.open}>Open</button>
         <button onClick={this.save.bind(this)}>Save</button>
         <span><b> BlocksIDE</b> (Alpha) {version} by Juan Carlos Orozco.</span>

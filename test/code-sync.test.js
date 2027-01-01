@@ -219,4 +219,22 @@ describe('code -> blocks propagation', () => {
     expect(ide.editor2.setValue).toHaveBeenCalledWith('GEN');
     expect(ide.code).toBe('GEN');
   });
+
+  // New: blank the document AND the blocks. The empty program goes through
+  // loadCode (sealed: the parse must not trigger the regeneration echo),
+  // then the document is blanked directly.
+  it('newProgram blanks the document and the blocks', () => {
+    const { ide, parsed } = makeIDE();
+    ide.setCode('var old = 1');
+    ide.code_prev = 'var old = 1';
+    const events = [];
+    ide.bus.on('file:new', () => events.push('file:new'));
+    ide.newProgram();
+    expect(parsed).toEqual(['']); // the empty program went through the load path
+    expect(ide.code).toBe('');
+    expect(ide.code_prev).toBe('');
+    expect(ide.editor1.setValue).toHaveBeenLastCalledWith('');
+    expect(ide.editor2.setValue).not.toHaveBeenCalled(); // no echo rewrite
+    expect(events).toEqual(['file:new']);
+  });
 });
