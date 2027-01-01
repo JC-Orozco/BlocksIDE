@@ -5,12 +5,16 @@
 import React, { Component } from 'react';
 import Split1 from './Split1.jsx'
 import Header from './Header.jsx'
+import Toolbar from './Toolbar.jsx'
 
 class Layout1 extends Component {
   render() {
     return (
       <div className="layout1">
         <Header />
+        {/* Clean interface: the app toolbar (Undo/Redo, sync mode, RUN) sits
+            directly below the top menu bar (Header), above the split panes. */}
+        <Toolbar />
         {/* position:relative wrapper: the react-split-pane root is
             position:absolute with height:100% and no top/bottom, so without a
             positioned ancestor its height resolves against the viewport while

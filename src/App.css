@@ -112,10 +112,6 @@ html, body {
   flex-direction: column;
 }
 
-.layout1b2-toolbar {
-  flex: 0 0 auto;
-}
-
 .layout1b2 .react-tabs {
   flex: 1 1 0;
   min-height: 0;
@@ -142,6 +138,17 @@ html, body {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+/* Clean interface: the app toolbar bar, directly below the top menu bar
+   (Header) and above the split panes. A non-growing flex row keeps its
+   natural height so the split area below fills the remainder. */
+.layout1-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
 }
 
 .layout1-split {
