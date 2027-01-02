@@ -1,8 +1,12 @@
 Juan Carlos Orozco WISHLIST:
 
-- Add undo - redo list. Integrate JS Editor with JS Generated. Sync blocks when we select back the Blocks pane.
+- Add a clear button to the Pane1 tab
 
-- Add dark - light mode toggle.
+- Detect coding patterns and use simplest block. Ex. repeat vs for. Make this configurable.
+
+OK - Add undo - redo list. Integrate JS Editor with JS Generated. Sync blocks when we select back the Blocks pane.
+
+OK - Add dark - light mode toggle.
 
 Maybe move console1 as another tab after pane1. Place an AI assistant on console1 place.
 
